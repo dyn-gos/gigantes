@@ -58,7 +58,7 @@ npm start & python3 tests/partida_completa.py   # partidas completas en Chrome (
 ## Activar Firebase
 
 1. Crear un proyecto propio, distinto del de Science's Up!, con Realtime Database en `europe-west1`.
-2. Activar el acceso anónimo en Authentication y autorizar el dominio de la web.
+2. Activar el acceso anónimo en Authentication.
 3. Publicar `database.rules.json` como reglas de la base de datos.
 4. Copiar la configuración pública en `js/config.js`.
 
