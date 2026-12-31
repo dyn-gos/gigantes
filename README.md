@@ -1,0 +1,69 @@
+# Gigantes
+
+Juego por equipos para adivinar personajes de la historia del conocimiento, en tres rondas: con frases, con una sola palabra y con mímica. Cada docente juega con sus propios personajes, que carga desde un Excel. Es un juego de [DyNGoS](https://dyn-gos.github.io/).
+
+> **En desarrollo.** El nombre y la imagen son provisionales y el aspecto es una plantilla neutra.
+
+## Estado
+
+| Parte | Estado |
+|---|---|
+| Carga del Excel, avisos y «Mis mazos» | Funciona |
+| Partida en un solo móvil, también sin conexión | Funciona |
+| Cada uno con su móvil, modo clase y pantalla de clase | Funciona en modo de prueba (pestañas de un mismo navegador). Falta crear el proyecto de Firebase |
+| Imagen | Pendiente de acordar |
+| Datos de los mazos de ejemplo | Pendientes de contrastar con fuentes |
+
+## Probarlo
+
+```
+npm start          # http://localhost:8123
+```
+
+No hay que compilar nada: es una web estática sin framework.
+
+## Pruebas
+
+```
+npm install
+npm test                                     # reglas del juego, Excel, permisos de Firebase, estilos y traducciones
+npm start & python3 tests/partida_completa.py   # partidas completas en Chrome (necesita playwright y openpyxl)
+```
+
+`CHROME=/ruta/a/chrome` elige el navegador y `ALUMNOS=8` reduce el tamaño de la clase simulada.
+
+## Archivos
+
+| Archivo | Qué hace |
+|---|---|
+| `js/app.js` | Pantallas y acciones |
+| `js/game.js` | Reglas del juego, sin pantalla ni red |
+| `js/decks.js` | Lectura y validación del Excel; mazos guardados |
+| `js/store.js` | Partidas en Firebase o en modo de prueba |
+| `js/storage.js` | Almacenamiento del navegador con prefijo propio |
+| `js/i18n.js` | Textos en inglés; el español es la clave |
+| `js/marca.js`, `css/tema.css`, `img/marca/` | **Nombre e imagen.** Lo único que cambia al aplicar el diseño, además del nombre en `index.html` y `manifest.webmanifest` |
+| `css/app.css` | Tamaños y colocación, sin colores ni letras |
+| `database.rules.json` | Permisos de la base de datos |
+| `sw.js` | Juego sin conexión. Al añadir un archivo hay que incluirlo en su lista |
+| `mazos/` | Plantilla y mazos de ejemplo |
+| `herramientas/librerias.mjs` | Regenera `js/vendor/` y `css/bootstrap.min.css` |
+
+## Datos
+
+- El Excel se lee en el navegador y no se sube. Los mazos se guardan en ese navegador.
+- Solo se envían a Firebase las cartas de cada partida, 40 como máximo y sin el género.
+- Las longitudes máximas están en `js/decks.js` y en `database.rules.json`: hay que cambiarlas en los dos sitios.
+
+## Activar Firebase
+
+1. Crear un proyecto propio, distinto del de Science's Up!, con Realtime Database en `europe-west1`.
+2. Activar el acceso anónimo en Authentication y autorizar el dominio de la web.
+3. Publicar `database.rules.json` como reglas de la base de datos.
+4. Copiar la configuración pública en `js/config.js`.
+
+## Origen y licencia
+
+Basado en [Science's Up!](https://github.com/dyn-gos/sciencesup-web), con permiso de sus autores: Pedro Álvarez Lloret, Cristina Aznarte Mellado, Rafael Navajas Pérez, Diego Nieto Lugilde, Marta Nieto Lugilde y Carlos Torrecilla Salinas.
+
+La licencia de este juego está por decidir; hasta entonces, todos los derechos reservados. Bibliotecas incluidas: Firebase (Apache-2.0), Bootstrap, qrcode-generator y read-excel-file (MIT).

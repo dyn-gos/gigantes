@@ -1,0 +1,52 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createReadStream } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import readExcel from 'read-excel-file/node';
+import * as D from '../js/decks.js';
+const file = f => readExcel(createReadStream(fileURLToPath(new URL('../mazos/' + f, import.meta.url))));
+const HEAD = ['Nombre', 'Apellidos*', 'APORTACION *', 'Categoría', 'Nacimiento', 'Muerte', 'País o cultura', 'Género', 'Reconocimiento', 'Revisión'];
+const deck = (...rows) => D.readDeck([{ sheet: 'Personajes', data: [HEAD, ...rows] }]);
+const codes = l => l.map(x => x.code);
+test('los mazos de ejemplo se leen sin errores ni avisos', async () => {
+  for (const f of ['Mazo-ejemplo-ciencias.xlsx', 'Mazo-ejemplo-letras.xlsx']) {
+    const { cards, errors, warnings } = D.readDeck(await file(f));
+    assert.equal(cards.length, 30, f); assert.deepEqual(errors, [], f); assert.deepEqual(warnings, [], f);
+  }
+});
+test('la plantilla vacía se reconoce, con cero personajes', async () => assert.deepEqual(D.readDeck(await file('Plantilla-personajes.xlsx')), { cards: [], errors: [], warnings: [] }));
+test('faltan la hoja o una columna', () => {
+  assert.throws(() => D.readDeck([{ sheet: 'Hoja1', data: [] }]), { code: 'noSheet' });
+  assert.throws(() => D.readDeck([{ sheet: ' personajes ', data: [['Nombre', 'Apellidos']] }]), { code: 'noColumn', vars: { name: 'Aportación' } });
+  assert.throws(() => D.readDeck([{ sheet: 'Personajes', data: [] }]), { code: 'noColumn' });
+});
+test('columnas en otro orden, filas vacías y número de fila de Excel', () => {
+  const r = D.readDeck([{ sheet: 'PERSONAJES', data: [['Mi mazo'], ['Aportación', 'otra', 'Apellidos'], ['Pista', 1, 'Uno'], [null, null, null], ['Pista', null, null]] }]);
+  assert.deepEqual(r.cards, [{ id: 1, f: 'Uno', a: 'Pista' }]); assert.deepEqual(r.errors, [{ row: 5, name: '', code: 'empty', vars: { column: 'Apellidos' } }]);
+});
+test('filas descartadas: vacías, largas y repetidas', () => {
+  const r = deck(['Ana', null, 'x'], ['Ana', 'Pérez', ' '], ['Ana', 'Pérez', 'x'.repeat(151)], ['Ana', 'Pérez', 'x'.repeat(150)], ['ANA', 'perez', 'y']);
+  assert.deepEqual(codes(r.errors), ['empty', 'empty', 'long', 'repeated']); assert.equal(r.errors[3].vars.other, 5); assert.equal(r.cards.length, 1);
+});
+test('fechas', () => {
+  const one = (b, d) => { const r = deck([null, 'X', 'y', null, b, d]); return [r.cards[0].b, r.cards[0].d, ...codes(r.warnings)]; };
+  assert.deepEqual(one(-325, -265), [-325, -265]); assert.deepEqual(one('−325', '265 a. C.'), [-325, -265]); assert.deepEqual(one(1950, 'Vive'), [1950, '*']);
+  assert.deepEqual(one('hacia 480', 1.5), [undefined, undefined, 'year', 'year']); assert.deepEqual(one(1900, 1800), [undefined, undefined, 'dates']); assert.deepEqual(one(9999, null), [undefined, undefined, 'year']);
+});
+test('género, pista que descubre la respuesta y diversidad', () => {
+  assert.deepEqual(codes(deck([null, 'X', 'y', null, null, null, null, 'M']).warnings), ['gender']);
+  assert.deepEqual(codes(deck(['Marie', 'Curie', 'Marie descubrió el radio']).warnings), ['spoiler']);
+  assert.deepEqual(codes(deck(['Rosa', 'de la Cruz', 'Escribió de la luna']).warnings), []);
+  assert.deepEqual(codes(deck([null, 'X', 'y', null, null, null, null, 'Hombre']).warnings), ['women']);
+});
+test('como mucho 300 personajes', () => {
+  const r = deck(...Array.from({ length: 305 }, (_, i) => [null, `X${i}`, 'y'])); assert.equal(r.cards.length, 300); assert.deepEqual(codes(r.warnings), ['tooMany']); assert.ok(r.cards.every(c => c.id >= 1 && c.id <= 300));
+});
+test('el género no se envía y los caracteres de control se limpian', () => {
+  assert.deepEqual(D.toSend([{ id: 1, f: 'X', a: 'y', g: 'F' }]), [{ id: 1, f: 'X', a: 'y' }]);
+  assert.equal(deck([null, 'X\u0000\u202e  Y', 'y']).cards[0].f, 'X Y');
+});
+test('archivo demasiado grande o que no es Excel', async () => {
+  await assert.rejects(D.readFile({ size: D.MAX_BYTES + 1, name: 'a.xlsx' }, async () => []), { code: 'tooBig' });
+  await assert.rejects(D.readFile({ size: 1, name: 'a.xlsx' }, async () => { throw new Error('x'); }), { code: 'notExcel' });
+});

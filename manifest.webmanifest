@@ -1,0 +1,11 @@
+{
+  "id": "./", "name": "Gigantes", "short_name": "Gigantes",
+  "description": "Un juego por equipos sobre los personajes de la historia del conocimiento",
+  "lang": "es", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait",
+  "background_color": "#ffffff", "theme_color": "#333333",
+  "icons": [
+    { "src": "img/marca/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/marca/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "img/marca/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

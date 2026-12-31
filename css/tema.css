@@ -1,0 +1,38 @@
+/* Aspecto del juego: colores, letra, esquinas y sombras. PLANTILLA NEUTRA PROVISIONAL, sin diseño.
+   Cuando el equipo acuerde la imagen basta con cambiar este archivo, js/marca.js e img/marca/.
+   app.css no contiene ningún color ni ninguna letra: lo comprueba tests/estilo.test.mjs. */
+:root {
+  --font: system-ui, sans-serif;
+  --font-title: system-ui, sans-serif;
+  --title-weight: 700;
+  --radius: .5rem;
+  --bg: #f2f2f2;            /* fondo de la página */
+  --surface: #ffffff;       /* paneles, tarjetas y botones claros */
+  --soft: #ececec;          /* fondo suave dentro de un panel */
+  --ink: #1f1f1f;           /* texto */
+  --muted: #555555;         /* texto secundario */
+  --line: #cccccc;          /* bordes finos */
+  --brand: #333333;         /* color principal: títulos, botones y tarjeta */
+  --brand-dark: #111111;
+  --on-brand: #ffffff;
+  --accent: #8a8a8a;        /* detalles y foco */
+  --band: #333333;          /* franja de la ronda */
+  --on-band: #ffffff;
+  --good: #333333;          /* tiempo de sobra, conectado */
+  --mid: #777777;
+  --low: #111111;           /* se acaba el tiempo */
+  --on-low: #ffffff;
+  --shadow: 0 1px 3px rgb(0 0 0 / .2);
+  --shadow-up: 0 4px 16px rgb(0 0 0 / .3);
+  --veil: rgb(0 0 0 / .5);
+  /* Equipos: la única excepción al gris. Siempre van con el nombre del equipo. */
+  --team-1: #0b5fa5; --on-team-1: #ffffff;
+  --team-2: #e69f00; --on-team-2: #1f1f1f;
+  --team-3: #00795c; --on-team-3: #ffffff;
+  --team-4: #8e3b7d; --on-team-4: #ffffff;
+}
+/* Botones y avisos de Bootstrap. */
+.btn-primary, .btn-success { --bs-btn-color: var(--on-brand); --bs-btn-bg: var(--brand); --bs-btn-border-color: var(--brand); --bs-btn-hover-color: var(--on-brand); --bs-btn-hover-bg: var(--brand-dark); --bs-btn-hover-border-color: var(--brand-dark); --bs-btn-active-color: var(--on-brand); --bs-btn-active-bg: var(--brand-dark); --bs-btn-disabled-color: var(--on-brand); --bs-btn-disabled-bg: var(--brand); --bs-btn-disabled-border-color: var(--brand); }
+.btn-secondary, .btn-danger, .btn-warning, .btn-light, .btn-outline-primary, .btn-outline-secondary, .btn-outline-danger { --bs-btn-color: var(--ink); --bs-btn-bg: var(--surface); --bs-btn-border-color: var(--muted); --bs-btn-hover-color: var(--ink); --bs-btn-hover-bg: var(--soft); --bs-btn-hover-border-color: var(--ink); --bs-btn-active-color: var(--ink); --bs-btn-active-bg: var(--soft); --bs-btn-disabled-color: var(--muted); --bs-btn-disabled-bg: var(--surface); --bs-btn-disabled-border-color: var(--line); }
+.alert { --bs-alert-color: var(--ink); --bs-alert-bg: var(--soft); --bs-alert-border-color: var(--line); }
+.alert-danger, .alert-warning { border-left: 5px solid var(--ink) !important; }
