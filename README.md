@@ -10,7 +10,7 @@ Juego por equipos para adivinar personajes de la historia del conocimiento, en t
 |---|---|
 | Carga del Excel, avisos y «Mis mazos» | Funciona |
 | Partida en un solo móvil, también sin conexión | Funciona |
-| Cada uno con su móvil, modo clase y pantalla de clase | Funciona en modo de prueba (pestañas de un mismo navegador). Falta crear el proyecto de Firebase |
+| Cada uno con su móvil, modo clase y pantalla de clase | Probado entre pestañas de un mismo navegador. Firebase ya está configurado; falta probarlo con varios dispositivos |
 | Imagen | Pendiente de acordar |
 | Datos de los mazos de ejemplo | Pendientes de contrastar con fuentes |
 
@@ -55,12 +55,11 @@ npm start & python3 tests/partida_completa.py   # partidas completas en Chrome (
 - Solo se envían a Firebase las cartas de cada partida, 40 como máximo y sin el género.
 - Las longitudes máximas están en `js/decks.js` y en `database.rules.json`: hay que cambiarlas en los dos sitios.
 
-## Activar Firebase
+## Firebase
 
-1. Crear un proyecto propio, distinto del de Science's Up!, con Realtime Database en `europe-west1`.
-2. Activar el acceso anónimo en Authentication.
-3. Publicar `database.rules.json` como reglas de la base de datos.
-4. Copiar la configuración pública en `js/config.js`.
+El proyecto es `gigantes-dyngos`, con Realtime Database en `europe-west1` y acceso anónimo. La configuración pública está en `js/config.js`; con `null`, la app arranca en modo de prueba.
+
+Si se cambia `database.rules.json`, hay que publicarlo también a mano en la consola: Realtime Database > Reglas.
 
 ## Origen y licencia
 
