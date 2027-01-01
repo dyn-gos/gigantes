@@ -10,3 +10,11 @@ test('todos los textos en español tienen traducción', () => {
   assert.ok(used.length > 150);
   assert.deepEqual(used.filter(k => !(k in en)), []);
 });
+test('no sobran traducciones', () => {
+  const code = ['app', 'tour'].map(f => src(f + '.js')).join('').replaceAll("\\'", "'") + src('decks.js'), dic = src('i18n.js'), en = Function('return ' + dic.slice(dic.indexOf('{', dic.indexOf('const en')), dic.indexOf('};') + 1))();
+  assert.deepEqual(Object.keys(en).filter(k => !code.includes(`'${k}'`)), []);
+});
+test('las variables se sustituyen todas las veces y tal cual', async () => {
+  globalThis.document ??= { documentElement: {} }; const { t, setLang } = await import('../js/i18n.js'); setLang('es');
+  assert.equal(t('{n} y {n}: {name}', { n: 300, name: '$& $1' }), '300 y 300: $& $1');
+});

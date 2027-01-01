@@ -112,7 +112,6 @@ const en = {
   "Activar sonido": "Unmute",
   "Inicio": "Home",
   "Instalar en el móvil": "Install on your phone",
-  "Instalar": "Install",
   "En iPhone o iPad: pulsa el botón Compartir de Safari y elige «Añadir a pantalla de inicio».": "On iPhone or iPad: tap Safari’s Share button and choose “Add to Home Screen”.",
   "Tienes una partida a medias.": "You have a game in progress.",
   "Volver a la partida": "Back to the game",
@@ -131,8 +130,6 @@ const en = {
   "Duración": "Length",
   "Equipos": "Teams",
   "Jugadores": "Players",
-  "Sí": "Yes",
-  "No": "No",
   "Total": "Total",
   "Tu apodo": "Your nickname",
   "Usa un apodo, no tu nombre completo: lo verán todos los que tengan el código.": "Use a nickname, not your full name: everyone with the code can see it.",
@@ -220,7 +217,6 @@ const en = {
   "Juega": "Playing now:",
   "¡Sí! Empezar a jugar": "Yes! Let’s play",
   "Ronda": "Round",
-  "equipo": "team",
   "está jugando.": "is playing.",
   "¡Intenta acertar!": "Try to guess!",
   "¡Presta atención!": "Pay attention!",
@@ -232,7 +228,6 @@ const en = {
   "¡Se acabó el tiempo!": "Time is up!",
   "No hay más cartas": "There are no more cards",
   "Siguiente turno": "Next turn",
-  "y": "and",
   "a. C.": "BC",
   "Puntuación": "Score",
   "¡Enhorabuena!": "Congratulations!",
@@ -335,7 +330,7 @@ export const getLang = () => lang;
 export function setLang(l) { lang = l; localStorage.setItem('lang', l); document.documentElement.lang = l; }
 export function t(key, vars) {
   let s = lang === 'es' ? key : tables[lang][key] ?? (console.warn('Sin traducir:', key), key);
-  if (vars) for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, v);
+  if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, () => v);
   return s;
 }
 document.documentElement.lang = lang;
