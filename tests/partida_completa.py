@@ -3,7 +3,7 @@ Uso: python3 -m http.server 8123 &  python3 tests/partida_completa.py [carpeta_c
 import os, re, sys, random, tempfile
 from openpyxl import Workbook
 from playwright.sync_api import sync_playwright
-URL, OUT, EMU = 'http://localhost:8123/', (sys.argv[1] if len(sys.argv) > 1 else None), os.environ.get('EMULADOR')
+URL, OUT, EMU = os.environ.get('URL', 'http://localhost:8123/'), (sys.argv[1] if len(sys.argv) > 1 else None), os.environ.get('EMULADOR')
 random.seed(4); logs = []
 # Mazo de prueba: 60 personajes, uno con código en todos los textos, y tres filas defectuosas.
 EVIL = '<img src=x onerror=window.hacked=1>'

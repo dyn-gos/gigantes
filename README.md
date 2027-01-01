@@ -30,7 +30,7 @@ npm test                                     # reglas del juego, Excel, permisos
 npm start & python3 tests/partida_completa.py   # partidas completas en Chrome (necesita playwright y openpyxl)
 ```
 
-`CHROME=/ruta/a/chrome` elige el navegador y `ALUMNOS=8` reduce el tamaño de la clase simulada.
+`CHROME=/ruta/a/chrome` elige el navegador y `ALUMNOS=8` reduce el tamaño de la clase simulada; `URL=http://localhost:8202/` usa otro puerto.
 
 ## Archivos
 
