@@ -66,6 +66,6 @@ Si se cambia `database.rules.json`, hay que publicarlo también a mano en la con
 
 Basado en [Science's Up!](https://github.com/dyn-gos/sciencesup-web), con permiso de sus autores: Pedro Álvarez Lloret, Cristina Aznarte Mellado, Rafael Navajas Pérez, Diego Nieto Lugilde, Marta Nieto Lugilde y Carlos Torrecilla Salinas.
 
-Se distribuye con la misma licencia que Science's Up!: [Creative Commons BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es), en el archivo `LICENSE`. Se puede usar y compartir citando a sus autores, sin fines comerciales y sin publicar versiones modificadas.
+Se distribuye con la misma licencia que Science's Up!: [Creative Commons BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es), en el archivo `LICENSE`. Se puede usar y compartir citando a sus autores, sin fines comerciales y sin publicar versiones modificadas. Como excepción, cualquier docente puede rellenar la plantilla de Excel, adaptar los mazos de ejemplo y compartir las hojas que prepare, sin fines comerciales.
 
 Lo que sigue conserva su propia licencia. Bibliotecas incluidas: Firebase (Apache-2.0), Bootstrap, qrcode-generator y read-excel-file (MIT). Letras: Baloo 2 en los textos y Titan One como base del logo (OFL).

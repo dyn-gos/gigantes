@@ -391,6 +391,7 @@ function about() {
     <h2 class="h5">Dynamic Network for Gamification of Science (DyNGoS)</h2>
     <p>${t('DyNGoS somos un grupo de investigadores y docentes de distintos campos de la ciencia interesados en el desarrollo y uso de la ludificación y la gamificación para promover, motivar y enseñar ciencia.')}</p>
     <h2 class="h5">${t('Origen')}</h2><p>${t('Está basado en Science\'s Up!, con permiso de sus autores:')} Pedro Álvarez Lloret, Cristina Aznarte Mellado, Rafael Navajas Pérez, Diego Nieto Lugilde, Marta Nieto Lugilde, Carlos Torrecilla Salinas.</p>
+    <h2 class="h5">${t('Licencia')}</h2><p><a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.${getLang()}" target="_blank" rel="noopener">Creative Commons BY-NC-ND 4.0</a>. ${t('El juego se puede usar y compartir citando a sus autores, sin fines comerciales y sin publicar versiones modificadas.')} ${t('Con los mazos tienes más libertad: puedes rellenar la plantilla de Excel, adaptar los de ejemplo y compartir las hojas que prepares, sin fines comerciales.')}</p>
     <p class="text-center mt-4 mb-0"><a href="#/privacy">${t('Privacidad')}</a></p></div>`);
   actions(link(t('Volver al inicio'), '#/'));
 }
