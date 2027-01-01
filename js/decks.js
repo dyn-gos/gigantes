@@ -13,6 +13,7 @@ const CUT = 2000;                                                // de cada celd
 const COLUMNS = { nombre: 'n', apellidos: 'f', aportacion: 'a', categoria: 'k', nacimiento: 'b', muerte: 'd', 'pais o cultura': 'p', genero: 'g', reconocimiento: 'r' };
 export const LABEL = { n: 'Nombre', f: 'Apellidos', a: 'Aportación', k: 'Categoría', b: 'Nacimiento', d: 'Muerte', p: 'País o cultura', g: 'Género', r: 'Reconocimiento' };
 const GENDER = { mujer: 'F', hombre: 'M', otro: 'O' };
+const own = (o, k) => Object.hasOwn(o, k) ? o[k] : undefined;     // una celda puede decir «constructor»
 
 export const plain = s => String(s ?? '').slice(0, CUT).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[*\s]+/g, ' ').trim();
 const text = v => (v instanceof Date ? isNaN(v) ? '?' : v.toISOString().slice(0, 10) : String(v ?? '').slice(0, CUT)).normalize('NFC').replace(/[\p{Cc}\p{Cf}\p{Cs}\s]+/gu, ' ').trim();
@@ -30,7 +31,7 @@ export class DeckError extends Error { constructor(code, vars = {}) { super(code
 export function readDeck(sheets) {
   const rows = sheets.find(s => plain(s.sheet) === plain(SHEET))?.data;
   if (!rows) throw new DeckError('noSheet');
-  const titles = r => r.map(c => COLUMNS[plain(c)]);
+  const titles = r => r.map(c => own(COLUMNS, plain(c)));
   let head = rows.slice(0, 10).findIndex(r => { const c = titles(r); return c.includes('f') || c.includes('a'); });
   const cols = head < 0 ? [] : titles(rows[head]), missing = ['f', 'a'].filter(k => !cols.includes(k));
   if (missing.length) throw new DeckError('noColumn', { name: missing.map(k => LABEL[k]).join(', ') });
@@ -57,7 +58,7 @@ export function readDeck(sheets) {
       if (Number.isNaN(y)) warnings.push({ row, name, code: 'year', vars: { column: LABEL[k] } }); else card[k] = y;
     }
     if (card.d < card.b) { warnings.push({ row, name, code: 'dates' }); delete card.b; delete card.d; }
-    if (raw.g !== undefined) { const g = GENDER[plain(raw.g)]; if (g) card.g = g; else warnings.push({ row, name, code: 'gender' }); }
+    if (raw.g !== undefined) { const g = own(GENDER, plain(raw.g)); if (g) card.g = g; else warnings.push({ row, name, code: 'gender' }); }
     // La pista no debería contener la respuesta. Se miran palabras de cuatro letras o más, para no avisar por «de» o «la».
     const words = new Set(plain(card.a).match(/[\p{L}\p{N}]+/gu));
     if (key.match(/[\p{L}\p{N}]{4,}/gu)?.some(w => words.has(w))) warnings.push({ row, name, code: 'spoiler' });
@@ -93,7 +94,7 @@ export const importFile = (file, signal) => new Promise((done, fail) => {
 /* ---------- mazos guardados ---------- */
 // Se vuelve a interpretar solo si el texto guardado ha cambiado, también desde otra pestaña. La lista no se modifica: se sustituye.
 // Otra web del mismo dominio, o un fallo, puede dejar ahí cualquier cosa: lo que no tiene forma de mazo se ignora.
-const validDeck = d => /^[\w-]{1,40}$/.test(d?.id) && typeof d.title === 'string' && Array.isArray(d.cards) && d.cards.every(validCard);
+const validDeck = d => typeof d?.id === 'string' && /^[\w-]{1,40}$/.test(d.id) && typeof d.title === 'string' && Array.isArray(d.cards) && d.cards.every(validCard);
 let raw, list = [];
 export const allDecks = () => { const now = localStorage.getItem('decks'); if (now !== raw) { const x = parse(now); raw = now; list = Array.isArray(x) ? x.filter(validDeck) : []; } return list; };
 export const getDeck = id => allDecks().find(d => d.id === id);

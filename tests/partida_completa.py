@@ -27,7 +27,9 @@ def hostile(name, rows='', shared='', extra={}):
         z.writestr('xl/sharedStrings.xml', f'<sst {ns}><si><t>Apellidos</t></si><si><t>Aportación</t></si><si><t>{shared}</t></si></sst>'); z.writestr('xl/worksheets/sheet1.xml', f'<worksheet {ns}><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c></row>{rows}</sheetData></worksheet>')
         for k, v in extra.items(): z.writestr(k, v)
     return f
-HEAVY = [hostile('fila', '<row r="1000000000"><c r="A1000000000"><v>1</v></c></row>'), hostile('columna', '<row r="2"><c r="ZZZZZ2"><v>1</v></c></row>'), hostile('entidad', '<row r="2"><c r="ZZ&#90;ZZ2"><v>1</v></c></row>'), hostile('bomba', extra={f'x/{i}.xml': ' ' * 500_000 for i in range(400)})]
+SP = 'xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main"'
+HEAVY = [hostile('prefijo', f'<x:row {SP} x:r="20000000"><x:c x:r="A20000000"><x:v>1</x:v></x:c></x:row>'), hostile('esquina', '<row r="1048576"><c r="XFD1048576"><v>1</v></c></row>'), hostile('fila', '<row r="1000000000"><c r="A1000000000"><v>1</v></c></row>'), hostile('columna', '<row r="2"><c r="ZZZZZ2"><v>1</v></c></row>'), hostile('entidad', '<row r="2"><c r="ZZ&#90;ZZ2"><v>1</v></c></row>'), hostile('bomba', extra={f'x/{i}.xml': ' ' * 500_000 for i in range(400)})]
+FAR = hostile('fantasma', ''.join(f'<row r="{i}"><c r="A{i}"><v>{i}</v></c><c r="B{i}" t="inlineStr"><is><t>usa r="12345678"</t></is></c></row>' for i in range(2, 14)) + '<row r="1048576"><c r="XFD1048576"/></row>')     # legítimo: celda vacía en la esquina y un texto que parece una referencia
 REPEAT = hostile('repetida', ''.join(f'<row r="{i}"><c r="A{i}" t="s"><v>2</v></c><c r="B{i}"><v>{i}</v></c></row>' for i in range(2, 302)), 'A' * 400_000)
 HTML = os.path.join(os.path.dirname(XLSX), 'pagina.xlsx'); open(HTML, 'w').write('<script>window.hacked=1</script>')
 def load(p):
@@ -282,6 +284,7 @@ def my_decks(b):
     p.set_input_files('#xlsx', BIG); p.wait_for_selector('#deckTitle', timeout=10000); assert '300' in p.inner_text('.alert-success') and p.locator('.problems li').count() == 1; p.click('[data-act=dropDraft]')
     for f, msg in [*((f, 'demasiados datos') for f in HEAVY), (HTML, 'no es un Excel')]:
         p.evaluate("document.querySelector('.alert-danger')?.remove()"); p.set_input_files('#xlsx', f); p.wait_for_selector('.alert-danger', timeout=8000); assert msg in p.inner_text('.alert-danger'), f
+    p.set_input_files('#xlsx', FAR); p.wait_for_selector('#deckTitle', timeout=10000); assert '12' in p.inner_text('.alert-success'); p.click('[data-act=dropDraft]')
     p.set_input_files('#xlsx', REPEAT); p.wait_for_selector('#deckTitle', timeout=10000); assert p.locator('.problems li').count() == 300; p.click('[data-act=dropDraft]')
     p.set_input_files('#xlsx', BIG); p.evaluate("location.hash = '#/rules'"); p.wait_for_selector('.rules-step'); assert not p.workers, 'la lectura sigue tras cambiar de página'; p.goto(URL + '#/decks'); p.wait_for_selector('#xlsx', state='attached')
     p.set_input_files('#xlsx', XLSX); p.wait_for_selector('#deckTitle'); assert p.input_value('#deckTitle') == 'Mazo de prueba'; assert '60' in p.inner_text('.alert-success'); assert p.locator('.problems').first.locator('li').count() == 3; shot(p, 'es-81-revisar')

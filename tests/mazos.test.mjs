@@ -74,3 +74,6 @@ test('las longitudes y el máximo de personajes son los mismos en la app y en la
   assert.equal(max(room.cfg.deck), D.TITLE_MAX); assert.equal(max(room.cards.$i.id), D.MAX_ROWS);
   for (const k of [room.state.hard, room.state.resolved, room.state.prev.cards]) { const re = new RegExp(k.$c['.validate'].match(/matches\(\/(.+?)\/\)/)[1]); assert.ok(re.test('c1') && re.test('c' + D.MAX_ROWS) && !re.test('c' + (D.MAX_ROWS + 1)) && !re.test('c0')); }
 });
+test('palabras que JavaScript hereda en todos los objetos', () => {
+  for (const w of ['constructor', 'valueOf', 'toString', '__proto__']) { const r = deck([w, w, 'y', w, null, null, w, w]); assert.deepEqual(codes(r.warnings), ['gender']); assert.equal(r.cards[0].g, undefined); structuredClone(r); }
+});
