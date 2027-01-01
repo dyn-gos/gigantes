@@ -1,5 +1,5 @@
 // Mazos del profesorado: comprobación del Excel y mazos guardados en este navegador. Nada de esto sale del dispositivo.
-import { localStorage } from './storage.js';
+import { localStorage, parse } from './storage.js';
 
 export const SHEET = 'Personajes';
 export const MAX_BYTES = 2 * 1024 * 1024;
@@ -72,10 +72,12 @@ export async function readFile(file, reader) {
 }
 
 /* ---------- mazos guardados ---------- */
-export const allDecks = () => { try { return JSON.parse(localStorage.getItem('decks')) || []; } catch { return []; } };
+// Se vuelve a interpretar solo si el texto guardado ha cambiado, también desde otra pestaña. La lista no se modifica: se sustituye.
+let raw, list = [];
+export const allDecks = () => { const now = localStorage.getItem('decks'); if (now !== raw) { const x = parse(now); raw = now; list = Array.isArray(x) ? x : []; } return list; };
 export const getDeck = id => allDecks().find(d => d.id === id);
 export const sameTitle = title => allDecks().find(d => plain(d.title) === plain(title));
-const write = list => localStorage.setItem('decks', JSON.stringify(list));
+const write = list => { if (!localStorage.kept) throw new Error('almacén bloqueado'); localStorage.setItem('decks', JSON.stringify(list)); };
 // Un mazo con el mismo título sustituye al anterior. Lanza un error si el navegador no tiene sitio.
 export function saveDeck({ title, cards }) {
   title = text(title).slice(0, TITLE_MAX).trim();

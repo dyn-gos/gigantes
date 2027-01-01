@@ -20,7 +20,7 @@ class LocalStore {
     this.listeners = new Map();
     addEventListener('storage', e => { if (e.key?.startsWith(PREFIX + 'room:')) this.#emit(e.key.slice(PREFIX.length + 5)); });
   }
-  #get(code) { return JSON.parse(localStorage.getItem('room:' + code)); }
+  #get(code) { return localStorage.json('room:' + code); }
   #set(code, room) {
     if (room) localStorage.setItem('room:' + code, JSON.stringify(room)); else localStorage.removeItem('room:' + code);
     this.#emit(code);
@@ -30,7 +30,7 @@ class LocalStore {
   onConnection(cb) { cb(true); }
   async create(room, code = randomCode()) {
     for (const k of localStorage.keys()) {
-      if (k.startsWith('room:') && JSON.parse(localStorage.getItem(k)).created < Date.now() - ROOM_LIFE_MS) localStorage.removeItem(k);
+      if (k.startsWith('room:') && !(localStorage.json(k)?.created >= Date.now() - ROOM_LIFE_MS)) localStorage.removeItem(k);
     }
     this.#set(code, { ...room, host: this.uid, created: Date.now() });
     return code;

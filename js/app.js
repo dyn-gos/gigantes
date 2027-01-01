@@ -83,7 +83,7 @@ function unpack(r) {
 }
 const cardsOf = ids => ids.map(id => byId.get(id)).filter(Boolean);
 // Mazo del que salió la partida. Solo lo tiene el navegador que la creó.
-const source = () => { const s = JSON.parse(localStorage.getItem('source') || 'null'), deck = s?.code === code && D.getDeck(s.deck); return deck ? { cards: deck.cards, cats: s.cats } : null; };
+const source = () => { const s = localStorage.json('source'), deck = s?.code === code && D.getDeck(s.deck); return deck ? { cards: deck.cards, cats: s.cats } : null; };
 const setSource = c => localStorage.setItem('source', JSON.stringify({ code: c, deck: cfg.deck, cats: cfg.cats }));
 
 // Un aviso que se cierra sin contestar (otro lo sustituye o se cambia de página) cuenta como un «no». Si no, los botones quedarían bloqueados esperándolo.
@@ -611,7 +611,7 @@ const showLive = () => { if (turn && !solo()) store.setLive(code, { turn: turn.t
 // El turno se guarda en el móvil: si se recarga la página sin querer, continúa donde estaba.
 const saveTurn = () => sessionStorage.setItem('turn:' + code, JSON.stringify(turn));
 function restoreTurn() {
-  const saved = JSON.parse(sessionStorage.getItem('turn:' + code)), s = room.state;
+  const saved = sessionStorage.json('turn:' + code), s = room.state;
   if (s.phase !== 'playing' || s.active !== mySlot()) return;
   turn = saved?.turn === s.turn ? new G.Turn(saved) : G.Turn.start(room, now());
   play(); runTurn(); showLive();
@@ -674,7 +674,7 @@ const readName = async () => {
 };
 // Personajes quitados por quien dirige: `now`, en esta partida (se pueden recuperar); `before`, en las anteriores a la revancha.
 const removed = () => {
-  const r = JSON.parse(localStorage.getItem('removed') || 'null');
+  const r = localStorage.json('removed');
   if (r?.code !== code) return { now: [], before: [] };
   const ids = r.cards.map(s => s.id);
   if (r.game !== (room.state.game || 1)) return { now: [], before: [...r.before || [], ...ids] };
@@ -727,7 +727,7 @@ const acts = {
   },
   claim: async () => { if (await confirmDialog(t('Podrás pasar turnos, liberar puestos y terminar la partida en lugar del anfitrión.'), t('Tomar el relevo'), 'primary')) await store.claimHost(code); },
   rematch: async () => {
-    const used = [...new Set([...JSON.parse(sessionStorage.getItem('used:' + code) || '[]'), ...room.cards])], s = room.state, sizes = room.cfg.sizes, from = source();
+    const used = [...new Set([...sessionStorage.json('used:' + code) || [], ...room.cards])], s = room.state, sizes = room.cfg.sizes, from = source();
     if (!from && !await confirmDialog(t('El mazo está en el dispositivo de quien creó la partida. Desde aquí solo se puede repetir con los mismos personajes.'), t('Repetir'), 'primary')) return;
     // En clase se vuelve a la espera, para poder revisar los personajes nuevos antes de empezar.
     const next = { ...G.newState(sizes, { team: G.randomTeam(sizes), game: (s.game || 1) + 1, turn: s.turn + 1 }), started: !room.cfg.led }, { now: last, before } = removed(), out = [...before, ...last];     // los quitados tampoco salen en la revancha

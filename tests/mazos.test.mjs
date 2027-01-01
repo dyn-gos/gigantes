@@ -4,6 +4,9 @@ import { createReadStream } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import readExcel from 'read-excel-file/node';
 import * as D from '../js/decks.js';
+import { PREFIX } from '../js/storage.js';
+// Almacén de prueba, como el del navegador.
+const saved = globalThis.localStorage = Object.create({ getItem(k) { return this[k] ?? null; }, setItem(k, v) { this[k] = String(v); }, removeItem(k) { delete this[k]; } });
 const file = f => readExcel(createReadStream(fileURLToPath(new URL('../mazos/' + f, import.meta.url))));
 const HEAD = ['Nombre', 'Apellidos*', 'APORTACION *', 'Categoría', 'Nacimiento', 'Muerte', 'País o cultura', 'Género', 'Reconocimiento', 'Revisión'];
 const deck = (...rows) => D.readDeck([{ sheet: 'Personajes', data: [HEAD, ...rows] }]);
@@ -49,4 +52,12 @@ test('el género no se envía y los caracteres de control se limpian', () => {
 test('archivo demasiado grande o que no es Excel', async () => {
   await assert.rejects(D.readFile({ size: D.MAX_BYTES + 1, name: 'a.xlsx' }, async () => []), { code: 'tooBig' });
   await assert.rejects(D.readFile({ size: 1, name: 'a.xlsx' }, async () => { throw new Error('x'); }), { code: 'notExcel' });
+});
+test('mazos guardados: sustituir, borrar, cambios desde otra pestaña y datos dañados', () => {
+  const cards = [{ id: 1, f: 'X', a: 'y' }], one = D.saveDeck({ title: 'Uno', cards }); D.saveDeck({ title: 'Dos', cards });
+  assert.equal(D.saveDeck({ title: ' UNO ', cards }).id, one.id); assert.deepEqual(D.allDecks().map(d => d.title), ['UNO', 'Dos']);
+  assert.equal(D.allDecks(), D.allDecks());          // no se interpreta dos veces el mismo texto
+  D.deleteDeck(one.id); assert.equal(D.getDeck(one.id), undefined);
+  saved[PREFIX + 'decks'] = JSON.stringify([{ id: 'z', title: 'Otra pestaña', cards }]); assert.equal(D.getDeck('z').title, 'Otra pestaña');
+  for (const bad of ['{"a"', '{}', 'null', '3']) { saved[PREFIX + 'decks'] = bad; assert.deepEqual(D.allDecks(), [], bad); }
 });
