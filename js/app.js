@@ -107,11 +107,10 @@ const fail = e => { console.error(e); return dialog(t('Algo ha ido mal'), t('Com
 function header() {
   const inGame = room && (mySlot() || leading());
   const tool = (id, icon, label) => `<button class="tool" data-drawer="${id}" aria-expanded="${drawer === id}" aria-label="${label}" title="${label}">${icon}</button>`;
-  const y = $('#drawer')?.scrollTop;
-  const fresh = paint('#top', `<nav><a class="logo" href="#/" aria-label="${t('Inicio')}">${marca.logo ? `<img src="${marca.logo}" alt="${appName()}">` : appName()}</a>
+  const y = quiet && $('#drawer')?.scrollTop, fresh = paint('#top', `<nav><a class="logo" href="#/" aria-label="${t('Inicio')}">${marca.logo ? `<img src="${marca.logo}" alt="${appName()}">` : appName()}</a>
     ${tv && room && started() ? `<span class="tvcode">${t('Código de partida')}: <strong>${code}</strong></span>` : ''}${inGame ? tool('scores', '★', t('Puntuaciones')) : ''}${tv ? `<button class="tool" data-act="full" aria-label="${t('Pantalla completa')}" title="${t('Pantalla completa')}">⛶</button>` : ''}${inGame && isHost() ? tool('admin', '⚙', t('Administrar partida')) : ''}${tool('menu', '☰', t('Menú'))}</nav>
     ${inGame || tv && room ? roundBar() : ''}${drawer ? `<div id="shade" data-drawer="${drawer}"></div><div id="drawer">${{ menu, scores: scorePanel, admin }[drawer]()}</div>` : ''}`);
-  if (fresh && y && drawer) $('#drawer').scrollTop = y;      // los avisos de otros móviles no devuelven el panel arriba
+  if (fresh && y) $('#drawer').scrollTop = y;      // los avisos de otros móviles no devuelven el panel arriba
 }
 // Ronda en curso, siempre a la vista bajo la cabecera. `cut`: la ronda acaba de cambiar.
 const roundOf = n => t('Ronda {n} de 3', { n });
