@@ -283,6 +283,7 @@ def my_decks(b):
     for f, msg in [*((f, 'demasiados datos') for f in HEAVY), (HTML, 'no es un Excel')]:
         p.evaluate("document.querySelector('.alert-danger')?.remove()"); p.set_input_files('#xlsx', f); p.wait_for_selector('.alert-danger', timeout=8000); assert msg in p.inner_text('.alert-danger'), f
     p.set_input_files('#xlsx', REPEAT); p.wait_for_selector('#deckTitle', timeout=10000); assert p.locator('.problems li').count() == 300; p.click('[data-act=dropDraft]')
+    p.set_input_files('#xlsx', BIG); p.evaluate("location.hash = '#/rules'"); p.wait_for_selector('.rules-step'); assert not p.workers, 'la lectura sigue tras cambiar de página'; p.goto(URL + '#/decks'); p.wait_for_selector('#xlsx', state='attached')
     p.set_input_files('#xlsx', XLSX); p.wait_for_selector('#deckTitle'); assert p.input_value('#deckTitle') == 'Mazo de prueba'; assert '60' in p.inner_text('.alert-success'); assert p.locator('.problems').first.locator('li').count() == 3; shot(p, 'es-81-revisar')
     p.click('[data-act=saveDraft]'); p.wait_for_selector('a[href^="#/deck/"]'); load_again = lambda: (p.set_input_files('#xlsx', XLSX), p.wait_for_selector('#deckTitle'), p.click('[data-act=saveDraft]'), p.click('dialog .btn-primary'), p.wait_for_selector('a[href^="#/deck/"]')); load_again(); assert p.locator('a[href^="#/deck/"]').count() == 1
     p.click('a[href^="#/deck/"]'); p.wait_for_selector('[data-act=playDeck]'); assert p.locator('.cards-review li').count() == 60 and p.locator('.cards-review img').count() == 0

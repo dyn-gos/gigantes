@@ -75,11 +75,13 @@ export async function readFile(file, reader) {
   return { title: cleanTitle((file.name || '').replace(/\.[^.]*$/, '').replace(/[_-]+/g, ' ')), ...readDeck(sheets) };
 }
 // Lo mismo, en un proceso aparte que se cierra al terminar o si tarda demasiado (excel-worker.js).
-export const importFile = file => new Promise((done, fail) => {
+export const importFile = (file, signal) => new Promise((done, fail) => {
+  signal.throwIfAborted();
   if (file.size > MAX_BYTES) return fail(new DeckError('tooBig'));
   const w = new Worker(new URL('./excel-worker.js', import.meta.url), { type: 'module' });
   let clock;
   const end = (f, x) => { clearTimeout(clock); w.terminate(); f(x); };
+  signal.addEventListener('abort', () => end(fail, signal.reason));
   w.onerror = e => end(fail, new Error(e.message || 'excel-worker.js'));
   w.onmessage = ({ data: m }) => {
     if (m.ready) { w.postMessage(file); clock = setTimeout(end, READ_MS, fail, new DeckError('tooHeavy')); }

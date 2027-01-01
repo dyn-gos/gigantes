@@ -25,7 +25,7 @@ let tv = false, presence = null, alerted = '';                   // pantalla de 
 let cfg = { solo: false, led: false, duration: 30, seconds: 30, deck: '', cats: null, sizes: [2, 2], names: ['', '', '', ''] };
 let joinForm = { name: localStorage.getItem('name') || '', team: '', slot: '' };
 let dropped = null, pool = [];                                   // revisión de personajes: los quitados (null = cerrada) y la lista completa
-let draft = null;                                               // mazo recién leído, aún sin guardar
+let draft = null, reading = null;                               // mazo recién leído, aún sin guardar, y lectura en curso
 let tour = null;                                                // recorrido guiado: función que lo cierra
 let installEvent = null, wake = null, online = navigator.onLine;
 
@@ -369,16 +369,17 @@ function deckView() {
   view(`<div class="panel"><h1>${esc(deck.title)}</h1><hr><p>${deck.cards.length} ${t('personajes')}</p>${deckList(deck.cards)}</div>`);
   actions(link(t('Volver'), '#/decks', 'secondary'), btn(t('Jugar con este mazo'), 'playDeck', 'success', `data-v="${deck.id}"`));
 }
-// `file`: el archivo o la promesa de tenerlo. Si mientras tanto se cambia de página, se descarta.
+// `file`: el archivo o la promesa de tenerlo. Al cambiar de página o cargar otro, se interrumpe.
 async function importDeck(file) {
-  const here = location.hash, left = () => location.hash !== here;
+  reading?.abort(); reading = new AbortController();
+  const { signal } = reading;
   loadingView();
   try {
-    const read = await D.importFile(await file);
-    if (left()) return;
+    const read = await D.importFile(await file, signal);
+    if (signal.aborted) return;
     draft = read; decks();
   } catch (e) {
-    if (left()) return;
+    if (signal.aborted) return;
     if (!(e instanceof D.DeckError)) { decks(); throw e; }
     decks(FILE_ERROR[e.code](e.vars));
   }
@@ -896,7 +897,7 @@ function listenConnection() {
   let wait; store.onConnection(ok => { clearTimeout(wait); if (ok) { online = true; notice(); } else wait = setTimeout(() => { online = false; notice(); }, 4000); });
 }
 // Una operación que espera a la red no bloquea los botones de la página siguiente.
-addEventListener('hashchange', () => { closeDialog(); busy = null; drawer = null; scrollTo(0, 0); route(); });
+addEventListener('hashchange', () => { closeDialog(); reading?.abort(); busy = null; drawer = null; scrollTo(0, 0); route(); });
 
 local = await createLocalStore();
 document.title = appName();
