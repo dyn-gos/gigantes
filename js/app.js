@@ -445,7 +445,7 @@ function closeRoom() {
   unwatch?.(); unwatch = null; stopTurn(false); trackPresence();
   room = null; code = null; gone = false; tv = false; dropped = null; document.body.classList.remove('tv'); document.title = appName();
   if (drawer !== 'menu') drawer = null;
-  wake?.release().catch(() => {}); wake = null;
+  letSleep();
 }
 function endedByHost() {
   localStorage.removeItem('last');
@@ -669,7 +669,16 @@ function scoreboard(final) {
   if (final) cheer(win);
   actions(...!final ? [btn(t('Continuar'), 'nextRound', 'success')] : isHost() && !gone ? [btn(t('Terminar partida'), 'finish', 'secondary'), btn(t('¡Revancha!'), 'rematch', 'success')] : [link(t('Volver al inicio'), '#/', 'success')]);
 }
-async function keepAwake() { try { if (room && (tv || mySlot() || leading()) && document.visibilityState === 'visible') wake = await navigator.wakeLock?.request('screen'); } catch { /* no disponible */ } }
+// Una sola petición a la vez: los avisos llegan seguidos y un bloqueo perdido dejaría la pantalla encendida al salir.
+let waking = false;
+async function keepAwake() {
+  if (waking || wake && !wake.released || !room || !(tv || mySlot() || leading()) || document.visibilityState !== 'visible') return;
+  waking = true;
+  try { wake = await navigator.wakeLock?.request('screen'); } catch { /* no disponible */ }
+  waking = false;
+  if (!room) letSleep();
+}
+function letSleep() { wake?.release().catch(() => {}); wake = null; }
 
 /* ---------- acciones ---------- */
 const go = h => { location.hash = h; };
