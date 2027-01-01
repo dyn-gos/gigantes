@@ -173,7 +173,7 @@ def missing_people(b):
         ids = '''c => JSON.parse(localStorage['gigantes:room:' + c]).cards.map(x => x.f).sort().join()'''; before = p.evaluate(ids, code); p.reload(); p.click('[data-act=rematch]'); assert 'mismos personajes' in p.inner_text('dialog'); p.click('dialog .btn-primary'); p.wait_for_selector('[data-act=rematch]', state='detached'); assert p.evaluate(ids, code) == before
         # datos que romperían las pantallas: se avisa, y al llegar un dato correcto la partida sigue
         good = p.evaluate("c => localStorage['gigantes:room:' + c]", code); put = '''([c, v]) => { const k = 'gigantes:room:' + c; localStorage[k] = v; dispatchEvent(new StorageEvent('storage', { key: k })); }'''
-        import json as J; broken = J.loads(good); broken['state']['round'] = 1.5; p.evaluate(put, [code, J.dumps(broken)]); p.wait_for_selector('h1:has-text("datos dañados")'); assert p.locator('[data-act=finish]').count() == 1
+        import json as J; broken = J.loads(good); broken['state']['round'] = 1.5; p.click('[data-drawer=scores]'); p.evaluate(put, [code, J.dumps(broken)]); p.wait_for_selector('h1:has-text("datos dañados")'); assert p.locator('[data-act=finish]').count() == 1
         p.evaluate(put, [code, good]); p.wait_for_selector('h1:has-text("datos dañados")', state='detached')
     print('OK empezar sin todos, entrada tardía y relevo del anfitrión'); ctx.close()
 def guided_tour(b, lang, w, h):

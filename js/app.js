@@ -447,7 +447,7 @@ function openRoom(c, asTv = false) {
 }
 // Si los datos no se pueden dibujar, se dice y se deja salir; si luego llega un dato correcto, la partida continúa.
 function damaged(r) {
-  stopTurn(false); room = null; header(); notice();
+  stopTurn(false); room = null; if (drawer !== 'menu') drawer = null; header(); notice();      // los demás paneles necesitan la partida
   view(`<div class="panel text-center"><h1>${t('La partida tiene datos dañados')}</h1><hr><p>${t('Alguien ha enviado datos que el juego no entiende. Quien dirige puede terminarla y crear otra.')}</p></div>`);
   actions(link(t('Volver al inicio'), '#/', 'secondary'), ...r?.host === uid() || solo() ? [btn(t('Terminar partida'), 'finish', 'success')] : []);
 }
