@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import readExcel from 'read-excel-file/node';
 import * as D from '../js/decks.js';
 import { PREFIX } from '../js/storage.js';
+import { readFileSync } from 'node:fs';
 // Almacén de prueba, como el del navegador.
 const saved = globalThis.localStorage = Object.create({ getItem(k) { return this[k] ?? null; }, setItem(k, v) { this[k] = String(v); }, removeItem(k) { delete this[k]; } });
 const file = f => readExcel(createReadStream(fileURLToPath(new URL('../mazos/' + f, import.meta.url))));
@@ -66,4 +67,10 @@ test('textos enormes, fechas imposibles y caracteres partidos', () => {
   assert.equal(r.errors.length, 200); assert.ok(r.errors.every(e => e.name.length === 60 && e.vars.n === 4e5));
   assert.deepEqual(codes(deck([null, 'X', 'y', null, new Date(NaN)]).warnings), ['year']);
   assert.equal(deck([null, 'X\ud800', 'y']).cards[0].f, 'X'); assert.ok(D.cleanTitle('a'.repeat(59) + '👩').isWellFormed()); assert.equal(D.cleanTitle('\u200b'), '');
+});
+test('las longitudes y el máximo de personajes son los mismos en la app y en las reglas', () => {
+  const room = JSON.parse(readFileSync(new URL('../database.rules.json', import.meta.url))).rules.rooms.$code, max = r => +r['.validate'].match(/<= (\d+)$/)[1];
+  for (const [k, n] of Object.entries(D.LIMITS)) assert.equal(max(room.cards.$i[k]), n, k);
+  assert.equal(max(room.cfg.deck), D.TITLE_MAX); assert.equal(max(room.cards.$i.id), D.MAX_ROWS);
+  for (const k of [room.state.hard, room.state.resolved, room.state.prev.cards]) { const re = new RegExp(k.$c['.validate'].match(/matches\(\/(.+?)\/\)/)[1]); assert.ok(re.test('c1') && re.test('c' + D.MAX_ROWS) && !re.test('c' + (D.MAX_ROWS + 1)) && !re.test('c0')); }
 });

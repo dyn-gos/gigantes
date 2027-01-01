@@ -165,9 +165,8 @@ export class Turn {
 const whole = (n, min, max) => Number.isInteger(n) && n >= min && n <= max;
 const object = x => !!x && typeof x === 'object';
 const optional = (x, ok) => x === undefined || x === null || ok(x);
-const year = y => Number.isInteger(y);
 export const validCard = c => object(c) && whole(c.id, 1, 9999) && typeof c.f === 'string' && typeof c.a === 'string'
-  && ['n', 'k', 'p', 'r', 'g'].every(k => optional(c[k], x => typeof x === 'string')) && optional(c.b, year) && optional(c.d, y => y === '*' || year(y));
+  && ['n', 'k', 'p', 'r', 'g'].every(k => optional(c[k], x => typeof x === 'string')) && optional(c.b, Number.isInteger) && optional(c.d, y => y === '*' || Number.isInteger(y));
 export function validRoom(r) {
   if (!object(r) || ![r.cfg, r.slots, r.cards, r.state].every(object)) return false;
   const { sizes, names } = r.cfg, s = r.state, all = x => Object.values(x);
