@@ -20,8 +20,8 @@ export const getAuth = app => initializeAuth(app, { persistence: [indexedDBLocal
 export { getDatabase, connectDatabaseEmulator, ref, get, set, update, remove, onValue, onDisconnect, runTransaction, serverTimestamp, query, orderByValue, endAt, limitToFirst } from 'firebase/database';`,
   `js/vendor/firebase-${version('firebase')}.js`, `/*! Firebase ${version('firebase')} | (c) Google LLC | Apache-2.0 */`);
 await lib(`import qrcode from 'qrcode-generator'; export { qrcode };`, `js/vendor/qrcode-${version('qrcode-generator')}.js`, `/*! qrcode-generator ${version('qrcode-generator')} | (c) 2009 Kazuhiko Arase | MIT */`);
-// Con archivos grandes crea un Worker `blob:`, que la política de seguridad de la página bloquea: por eso app.js la llama con `worker: false`. Se comprueba en tests/partida_completa.py.
-await lib(`import readExcel from 'read-excel-file/browser'; export { readExcel };`, `js/vendor/read-excel-file-${version('read-excel-file')}.js`, `/*! read-excel-file ${version('read-excel-file')} | (c) catamphetamine | MIT */`);
+// Se usa dentro de js/excel-worker.js. fflate ya va dentro de la biblioteca: se exporta para mirar el archivo antes de leerlo.
+await lib(`import readExcel from 'read-excel-file/browser'; export { readExcel }; export { unzipSync } from 'fflate';`, `js/vendor/read-excel-file-${version('read-excel-file')}-fflate.js`, `/*! read-excel-file ${version('read-excel-file')} | (c) catamphetamine | MIT */`);
 
 const [{ css }] = await new PurgeCSS().purge({
   css: ['node_modules/bootstrap/dist/css/bootstrap.min.css'], content: ['index.html', 'js/app.js'],

@@ -78,14 +78,17 @@ const needStore = () => connecting ||= createStore(firebaseConfig).then(s => { s
 const offline = e => { console.warn('Firebase:', e.message); online = false; notice(); };
 // Las cartas llegan con su contenido. El resto del juego trabaja solo con sus números.
 function unpack(r) {
+  if (!G.validRoom(r)) throw new Error('partida mal formada');
   const list = Object.values(r.cards);
   byId = new Map(list.map(s => [s.id, s]));
-  return { ...r, cards: list.map(s => s.id) };
+  // Los nombres se limpian también al recibirlos: quien escribe directamente en la base de datos se salta el formulario.
+  const names = r.cfg.sizes.map((_, i) => cleanName(String(r.cfg.names?.[i] ?? ''), 16)), players = Object.fromEntries(Object.entries(r.players || {}).map(([k, p]) => [k, { ...p, name: cleanName(p.name) || t('Jugador') }]));
+  return { ...r, cfg: { ...r.cfg, names }, players, cards: list.map(s => s.id) };
 }
 const cardsOf = ids => ids.map(id => byId.get(id)).filter(Boolean);
 // Mazo del que salió la partida. Solo lo tiene el navegador que la creó.
 const source = () => { const s = localStorage.json('source'), deck = s?.code === code && D.getDeck(s.deck); return deck ? { cards: deck.cards, cats: s.cats } : null; };
-const setSource = c => localStorage.setItem('source', JSON.stringify({ code: c, deck: cfg.deck, cats: cfg.cats }));
+const setSource = c => { try { localStorage.setItem('source', JSON.stringify({ code: c, deck: cfg.deck, cats: cfg.cats })); } catch { /* sin sitio: la revancha repetirá los personajes */ } };
 
 // Un aviso que se cierra sin contestar (otro lo sustituye o se cambia de página) cuenta como un «no». Si no, los botones quedarían bloqueados esperándolo.
 let dismiss = null;
@@ -101,7 +104,8 @@ function dialog(title, text, buttons = [[t('Entendido'), true, 'primary']]) {
   });
 }
 const confirmDialog = (text, yes, kind = 'danger') => dialog(t('¿Estás seguro?'), text, [[t('No, volver'), false, 'secondary'], [yes, true, kind]]);
-const fail = e => { console.error(e); return dialog(t('Algo ha ido mal'), t('Comprueba la conexión a internet y vuelve a intentarlo.')); };
+const full = () => dialog(t('No se ha podido guardar'), t('El navegador no tiene sitio o no permite guardar datos. Borra algún mazo o sal del modo privado.'));
+const fail = e => { console.error(e); return e?.name === 'QuotaExceededError' ? full() : dialog(t('Algo ha ido mal'), t('Comprueba la conexión a internet y vuelve a intentarlo.')); };
 
 /* ---------- cabecera ---------- */
 function header() {
@@ -314,6 +318,7 @@ const EXAMPLES = [['mazos/Mazo-ejemplo-ciencias.xlsx', 'Ejemplo de ciencias'], [
 const FILE_ERROR = {
   notExcel: () => t('El archivo no es un Excel válido. Ábrelo en tu hoja de cálculo y guárdalo como .xlsx.'),
   tooBig: () => t('El archivo pesa más de 2 MB. Quita imágenes u hojas que no hagan falta.'),
+  tooHeavy: () => t('El archivo tiene demasiados datos o celdas muy alejadas. Copia los personajes en la plantilla y vuelve a intentarlo.'),
   noSheet: () => t('No hay ninguna hoja llamada «Personajes». Usa la plantilla para no cambiar los nombres.'),
   noColumn: v => t('En la hoja «Personajes» falta esta columna obligatoria: {name}.', v)
 };
@@ -364,13 +369,12 @@ function deckView() {
   view(`<div class="panel"><h1>${esc(deck.title)}</h1><hr><p>${deck.cards.length} ${t('personajes')}</p>${deckList(deck.cards)}</div>`);
   actions(link(t('Volver'), '#/decks', 'secondary'), btn(t('Jugar con este mazo'), 'playDeck', 'success', `data-v="${deck.id}"`));
 }
-// Sin `worker: false`, con una hoja de más de 512 kB sin comprimir la biblioteca crea un Worker `blob:`, la política de seguridad lo bloquea y la lectura no termina.
 // `file`: el archivo o la promesa de tenerlo. Si mientras tanto se cambia de página, se descarta.
 async function importDeck(file) {
   const here = location.hash, left = () => location.hash !== here;
   loadingView();
   try {
-    const [{ readExcel }, data] = await Promise.all([import('./vendor/read-excel-file-9.3.31.js'), file]), read = await D.readFile(data, f => readExcel(f, { worker: false }));
+    const read = await D.importFile(await file);
     if (left()) return;
     draft = read; decks();
   } catch (e) {
@@ -422,21 +426,35 @@ function openRoom(c, asTv = false) {
       if (room?.state.phase !== 'end') endedByHost();          // el marcador final se conserva aunque se borre la partida
       return;
     }
-    if (tv && !r.cfg.led) { closeRoom(); history.replaceState(null, '', '#/join'); header(); return join(t('La pantalla de clase solo funciona con partidas creadas en modo clase.')); }
-    const wasIn = room && mySlot();
-    room = unpack(r);
-    const me = mySlot(), lead = leading();
-    if ((me || lead) && r.state.phase !== 'end' && localStorage.getItem('last') !== c) localStorage.setItem('last', c);
-    if (me && !wasIn) { seen(); restoreTurn(); }
-    if ((me || lead || tv) && !wake) keepAwake();
-    trackPresence(me);
-    if (wasIn && !me) stopTurn();
-    // Mientras juego no se redibuja la tarjeta con cada aviso, salvo que el turno haya cambiado.
-    if (turn && turn.turn !== r.state.turn) stopTurn();
-    notice();
-    quiet = !first; first = false;
-    try { if (turn) header(); else game(); } finally { quiet = false; }
+    if (tv && !r.cfg?.led) { closeRoom(); history.replaceState(null, '', '#/join'); header(); return join(t('La pantalla de clase solo funciona con partidas creadas en modo clase.')); }
+    try {
+      const wasIn = room && mySlot();
+      room = unpack(r);
+      const me = mySlot(), lead = leading();
+      if ((me || lead) && r.state.phase !== 'end' && localStorage.getItem('last') !== c) localStorage.setItem('last', c);
+      if (me && !wasIn) { seen(); restoreTurn(); }
+      if ((me || lead || tv) && !wake) keepAwake();
+      trackPresence(me);
+      if (wasIn && !me) stopTurn();
+      // Mientras juego no se redibuja la tarjeta con cada aviso, salvo que el turno haya cambiado.
+      if (turn && turn.turn !== r.state.turn) stopTurn();
+      notice();
+      quiet = !first; first = false;
+      if (turn) header(); else game();
+      if (isHost() && !solo()) freeRepeated();
+    } catch (e) { console.error(e); quiet = false; damaged(r); } finally { quiet = false; }
   });
+}
+// Si los datos no se pueden dibujar, se dice y se deja salir; si luego llega un dato correcto, la partida continúa.
+function damaged(r) {
+  stopTurn(false); room = null; header(); notice();
+  view(`<div class="panel text-center"><h1>${t('La partida tiene datos dañados')}</h1><hr><p>${t('Alguien ha enviado datos que el juego no entiende. Quien dirige puede terminarla y crear otra.')}</p></div>`);
+  actions(link(t('Volver al inicio'), '#/', 'secondary'), ...r?.host === uid() || solo() ? [btn(t('Terminar partida'), 'finish', 'success')] : []);
+}
+// Un móvil, un puesto: si alguien ocupa varios saltándose la pantalla, el del anfitrión libera los que sobran.
+function freeRepeated() {
+  const seated = new Set();
+  for (const [k, p] of Object.entries(room.players)) if (seated.has(p.uid)) store.release(code, k).catch(() => {}); else seated.add(p.uid);
 }
 function trackPresence(slot) {
   if (presence?.slot === slot || solo() && slot) return;
@@ -783,10 +801,10 @@ const acts = {
   },
   dropDraft: () => { draft = null; decks(); scrollTo(0, 0); },
   saveDraft: async () => {
-    const title = $('#deckTitle').value.trim();
+    const title = D.cleanTitle($('#deckTitle').value);
     if (!title) return dialog(t('Falta el título'), t('Escribe un título para reconocer el mazo.'));
     if (D.sameTitle(title) && !await confirmDialog(t('Ya hay un mazo con ese título. Se sustituirá por este.'), t('Sustituir'), 'primary')) return;
-    try { cfg.deck = D.saveDeck({ title, cards: draft.cards }).id; } catch (e) { console.error(e); return dialog(t('No se ha podido guardar'), t('El navegador no tiene sitio o no permite guardar datos. Borra algún mazo o sal del modo privado.')); }
+    try { cfg.deck = D.saveDeck({ title, cards: draft.cards }).id; } catch (e) { console.error(e); return full(); }
     cfg.cats = null; draft = null; decks(); scrollTo(0, 0);
   },
   deleteDeck: async v => { if (await confirmDialog(t('Se borrará de este navegador. Tu archivo de Excel no se toca.'), t('Borrar'))) { D.deleteDeck(v); decks(); } },
@@ -862,7 +880,7 @@ async function render() {
   }
   if (page === 'join' || page === 'confirm' && !cfg.solo) needStore().catch(offline);      // se adelanta mientras se escribe el código o el apodo
   notice(); header();
-  await (pages[page] || home)();
+  await (Object.hasOwn(pages, page) ? pages[page] : home)();
 }
 const route = () => render().catch(e => {
   console.error(e);

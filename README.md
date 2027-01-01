@@ -39,6 +39,7 @@ npm start & python3 tests/partida_completa.py   # partidas completas en Chrome (
 | `js/app.js` | Pantallas y acciones |
 | `js/game.js` | Reglas del juego, sin pantalla ni red |
 | `js/decks.js` | Lectura y validación del Excel; mazos guardados |
+| `js/excel-worker.js` | Abre el Excel aparte de la página, con límites de tamaño, celdas y tiempo |
 | `js/store.js` | Partidas en Firebase o en modo de prueba |
 | `js/storage.js` | Almacenamiento del navegador con prefijo propio |
 | `js/i18n.js` | Textos en inglés; el español es la clave |

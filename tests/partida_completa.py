@@ -17,6 +17,19 @@ open(BAD, 'w').write('esto no es un Excel')
 BIG = os.path.join(os.path.dirname(XLSX), 'grande.xlsx'); wb = Workbook(write_only=True); ws = wb.create_sheet('Personajes'); ws.append(['Apellidos', 'Aportación'])     # más de 512 kB sin comprimir
 for i in range(8000): ws.append([f'Apellido{i}', f'Pista {i}'])
 wb.save(BIG)
+# Libros hechos a mano que pretenden agotar la memoria o bloquear la página, más HTML con extensión .xlsx.
+def hostile(name, rows='', shared='', extra={}):
+    import zipfile
+    f = os.path.join(os.path.dirname(XLSX), name + '.xlsx'); ns = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"'; rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'; pk = 'http://schemas.openxmlformats.org/package/2006/relationships'
+    with zipfile.ZipFile(f, 'w', zipfile.ZIP_DEFLATED) as z:
+        z.writestr('[Content_Types].xml', '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>'); z.writestr('xl/workbook.xml', f'<workbook {ns} xmlns:r="{rel}"><sheets><sheet name="Personajes" sheetId="1" r:id="r1"/></sheets></workbook>')
+        z.writestr('xl/_rels/workbook.xml.rels', f'<Relationships xmlns="{pk}"><Relationship Id="r1" Type="{rel}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="r2" Type="{rel}/sharedStrings" Target="sharedStrings.xml"/></Relationships>')
+        z.writestr('xl/sharedStrings.xml', f'<sst {ns}><si><t>Apellidos</t></si><si><t>Aportación</t></si><si><t>{shared}</t></si></sst>'); z.writestr('xl/worksheets/sheet1.xml', f'<worksheet {ns}><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c></row>{rows}</sheetData></worksheet>')
+        for k, v in extra.items(): z.writestr(k, v)
+    return f
+HEAVY = [hostile('fila', '<row r="1000000000"><c r="A1000000000"><v>1</v></c></row>'), hostile('columna', '<row r="2"><c r="ZZZZZ2"><v>1</v></c></row>'), hostile('entidad', '<row r="2"><c r="ZZ&#90;ZZ2"><v>1</v></c></row>'), hostile('bomba', extra={f'x/{i}.xml': ' ' * 500_000 for i in range(400)})]
+REPEAT = hostile('repetida', ''.join(f'<row r="{i}"><c r="A{i}" t="s"><v>2</v></c><c r="B{i}"><v>{i}</v></c></row>' for i in range(2, 302)), 'A' * 400_000)
+HTML = os.path.join(os.path.dirname(XLSX), 'pagina.xlsx'); open(HTML, 'w').write('<script>window.hacked=1</script>')
 def load(p):
     """Carga el mazo de prueba como lo haría un profesor."""
     p.goto(URL + '#/decks'); p.wait_for_selector('#xlsx', state='attached'); p.set_input_files('#xlsx', XLSX); p.wait_for_selector('#deckTitle'); p.click('[data-act=saveDraft]'); p.wait_for_selector('a[href^="#/deck/"]')
@@ -158,6 +171,10 @@ def missing_people(b):
     if not EMU:     # quien toma el relevo no tiene el mazo: la revancha repite personajes y lo avisa
         p.evaluate('''c => { localStorage.removeItem('gigantes:source'); const k = 'gigantes:room:' + c, r = JSON.parse(localStorage[k]); r.state.phase = 'end'; localStorage[k] = JSON.stringify(r); }''', code)
         ids = '''c => JSON.parse(localStorage['gigantes:room:' + c]).cards.map(x => x.f).sort().join()'''; before = p.evaluate(ids, code); p.reload(); p.click('[data-act=rematch]'); assert 'mismos personajes' in p.inner_text('dialog'); p.click('dialog .btn-primary'); p.wait_for_selector('[data-act=rematch]', state='detached'); assert p.evaluate(ids, code) == before
+        # datos que romperían las pantallas: se avisa, y al llegar un dato correcto la partida sigue
+        good = p.evaluate("c => localStorage['gigantes:room:' + c]", code); put = '''([c, v]) => { const k = 'gigantes:room:' + c; localStorage[k] = v; dispatchEvent(new StorageEvent('storage', { key: k })); }'''
+        import json as J; broken = J.loads(good); broken['state']['round'] = 1.5; p.evaluate(put, [code, J.dumps(broken)]); p.wait_for_selector('h1:has-text("datos dañados")'); assert p.locator('[data-act=finish]').count() == 1
+        p.evaluate(put, [code, good]); p.wait_for_selector('h1:has-text("datos dañados")', state='detached')
     print('OK empezar sin todos, entrada tardía y relevo del anfitrión'); ctx.close()
 def guided_tour(b, lang, w, h):
     """El recorrido llega al final, cada paso señala algo visible y no toca una partida guardada."""
@@ -261,6 +278,9 @@ def my_decks(b):
     p.set_input_files('#xlsx', BAD); p.wait_for_selector('.alert-danger'); assert 'no es un Excel' in p.inner_text('.alert-danger')
     p.set_input_files('#xlsx', 'mazos/Plantilla-personajes.xlsx'); p.wait_for_selector('#deckTitle'); assert p.locator('[data-act=saveDraft]').is_disabled(); p.click('[data-act=dropDraft]')
     p.set_input_files('#xlsx', BIG); p.wait_for_selector('#deckTitle', timeout=10000); assert '300' in p.inner_text('.alert-success') and p.locator('.problems li').count() == 1; p.click('[data-act=dropDraft]')
+    for f, msg in [*((f, 'demasiados datos') for f in HEAVY), (HTML, 'no es un Excel')]:
+        p.evaluate("document.querySelector('.alert-danger')?.remove()"); p.set_input_files('#xlsx', f); p.wait_for_selector('.alert-danger', timeout=8000); assert msg in p.inner_text('.alert-danger'), f
+    p.set_input_files('#xlsx', REPEAT); p.wait_for_selector('#deckTitle', timeout=10000); assert p.locator('.problems li').count() == 300; p.click('[data-act=dropDraft]')
     p.set_input_files('#xlsx', XLSX); p.wait_for_selector('#deckTitle'); assert p.input_value('#deckTitle') == 'Mazo de prueba'; assert '60' in p.inner_text('.alert-success'); assert p.locator('.problems').first.locator('li').count() == 3; shot(p, 'es-81-revisar')
     p.click('[data-act=saveDraft]'); p.wait_for_selector('a[href^="#/deck/"]'); load_again = lambda: (p.set_input_files('#xlsx', XLSX), p.wait_for_selector('#deckTitle'), p.click('[data-act=saveDraft]'), p.click('dialog .btn-primary'), p.wait_for_selector('a[href^="#/deck/"]')); load_again(); assert p.locator('a[href^="#/deck/"]').count() == 1
     p.click('a[href^="#/deck/"]'); p.wait_for_selector('[data-act=playDeck]'); assert p.locator('.cards-review li').count() == 60 and p.locator('.cards-review img').count() == 0
@@ -279,5 +299,5 @@ with sync_playwright() as pw:
         ctx = context(b, 'es', service_workers='allow'); p = ctx.new_page(); p.goto(URL); p.evaluate('navigator.serviceWorker.ready.then(()=>1)'); p.reload(); p.wait_for_selector('.panel')
         ctx.set_offline(True); p.reload(); p.wait_for_selector('a[href="#/create"]'); print('OK abre sin conexión')
     b.close()
-bad = [l for l in logs if 'Service Worker registration blocked' not in l and not l.startswith('mazos: Excel:')]     # el segundo es el archivo falso
+bad = [l for l in logs if 'Service Worker registration blocked' not in l and not l.startswith('mazos: Excel:') and 'partida mal formada' not in l]     # el segundo es el archivo falso
 print('\n'.join(sorted(set(bad))) or 'consola limpia')

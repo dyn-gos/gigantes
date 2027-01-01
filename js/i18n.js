@@ -320,7 +320,11 @@ const en = {
   "Sustituir": "Replace",
   "No se ha podido guardar": "Could not save",
   "El navegador no tiene sitio o no permite guardar datos. Borra algún mazo o sal del modo privado.": "The browser has no space or does not allow data to be stored. Delete a deck or leave private mode.",
-  "Se borrará de este navegador. Tu archivo de Excel no se toca.": "It will be deleted from this browser. Your Excel file is not touched."
+  "Se borrará de este navegador. Tu archivo de Excel no se toca.": "It will be deleted from this browser. Your Excel file is not touched.",
+  "Jugador": "Player",
+  "El archivo tiene demasiados datos o celdas muy alejadas. Copia los personajes en la plantilla y vuelve a intentarlo.": "The file has too much data or cells that are too far away. Copy the characters into the template and try again.",
+  "La partida tiene datos dañados": "This game has corrupted data",
+  "Alguien ha enviado datos que el juego no entiende. Quien dirige puede terminarla y crear otra.": "Someone has sent data the game does not understand. The host can end it and create another one."
 };
 const tables = { en };
 export const langs = ['es', ...Object.keys(tables)];

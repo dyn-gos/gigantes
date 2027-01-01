@@ -93,3 +93,13 @@ test('300 partidas aleatorias completas', () => {
     assert.ok(G.winners(s.scores).length >= 1);
   }
 });
+
+test('solo se dibujan partidas bien formadas', () => {
+  const ok = () => ({ cfg: { sizes: [2, 2] }, slots: { '1_1': true }, cards: [{ id: 1, f: 'X', a: 'y' }], state: G.newState([2, 2]), players: { '1_1': { uid: 'a', name: 'A' } } });
+  assert.ok(G.validRoom(ok()));
+  for (const s of [G.startTurn(ok().state, 0), G.finishTurn(ok().state, [2, 2], [1], 0, { 1: 1 }, { hard: [1] }), G.finishTurn(ok().state, [2, 2], [1], 0, {}, { skipped: true })]) assert.ok(G.validRoom({ ...ok(), state: s }));
+  const bad = [r => delete r.cfg, r => { r.cfg.sizes = { 0: 2 }; }, r => { r.cfg.sizes[0] = 1e9; }, r => { r.cards = []; }, r => { r.cards[0].f = {}; }, r => { r.state.round = 1.5; }, r => { r.state.active = '4_8'; }, r => { r.state.active = 5; },
+    r => { r.state.scores = 'x'; }, r => { r.state.scores.t1 = 5; }, r => { r.state.scores.t9 = 1; }, r => { delete r.state.last.t2; }, r => { r.state.prev = 5; }, r => { r.state.prev = { slot: '1_1' }; }, r => { r.state.phase = 'x'; }, r => { r.live = { turn: 1 }; }, r => { r.players['9_9'] = { uid: 'a', name: 'b' }; }, r => { r.players['1_1'].name = null; }];
+  for (const f of bad) { const r = ok(); f(r); assert.equal(G.validRoom(r), false, f.toString()); }
+  for (const r of [null, 5, 'x', [], {}]) assert.equal(G.validRoom(r), false);
+});

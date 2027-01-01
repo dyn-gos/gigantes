@@ -61,3 +61,9 @@ test('mazos guardados: sustituir, borrar, cambios desde otra pestaña y datos da
   saved[PREFIX + 'decks'] = JSON.stringify([{ id: 'z', title: 'Otra pestaña', cards }]); assert.equal(D.getDeck('z').title, 'Otra pestaña');
   for (const bad of ['{"a"', '{}', 'null', '3']) { saved[PREFIX + 'decks'] = bad; assert.deepEqual(D.allDecks(), [], bad); }
 });
+test('textos enormes, fechas imposibles y caracteres partidos', () => {
+  const huge = 'A'.repeat(4e5), r = deck(...Array.from({ length: 200 }, (_, i) => [null, huge, `x${i}`]));
+  assert.equal(r.errors.length, 200); assert.ok(r.errors.every(e => e.name.length === 60 && e.vars.n === 4e5));
+  assert.deepEqual(codes(deck([null, 'X', 'y', null, new Date(NaN)]).warnings), ['year']);
+  assert.equal(deck([null, 'X\ud800', 'y']).cards[0].f, 'X'); assert.ok(D.cleanTitle('a'.repeat(59) + '👩').isWellFormed()); assert.equal(D.cleanTitle('\u200b'), '');
+});

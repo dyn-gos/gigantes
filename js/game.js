@@ -159,3 +159,25 @@ export class Turn {
   }
   tick(now) { if (!this.over && now >= this.endsAt) this.over = 'time'; return this.over; }
 }
+
+/* ---------- comprobación de lo que llega de fuera ---------- */
+// Las reglas de Firebase ya limitan los datos, pero una partida mal formada no debe romper las pantallas de los demás.
+const whole = (n, min, max) => Number.isInteger(n) && n >= min && n <= max;
+const object = x => !!x && typeof x === 'object';
+const optional = (x, ok) => x === undefined || x === null || ok(x);
+const year = y => Number.isInteger(y);
+export const validCard = c => object(c) && whole(c.id, 1, 9999) && typeof c.f === 'string' && typeof c.a === 'string'
+  && ['n', 'k', 'p', 'r', 'g'].every(k => optional(c[k], x => typeof x === 'string')) && optional(c.b, year) && optional(c.d, y => y === '*' || year(y));
+export function validRoom(r) {
+  if (!object(r) || ![r.cfg, r.slots, r.cards, r.state].every(object)) return false;
+  const { sizes, names } = r.cfg, s = r.state, all = x => Object.values(x);
+  if (!Array.isArray(sizes) || !whole(sizes.length, 2, 4) || !sizes.every(n => whole(n, 1, 40))) return false;
+  const slots = allSlots(sizes), teams = sizes.map((_, i) => `t${i + 1}`), score = x => object(x) && ['r1', 'r2', 'r3'].every(k => Number.isFinite(x[k]));
+  return all(r.cards).length > 0 && all(r.cards).every(validCard) && optional(names, object)
+    && whole(s.round, 1, ROUNDS) && Number.isFinite(s.turn) && ['ready', 'playing', 'end'].includes(s.phase) && slots.includes(s.active)
+    && object(s.scores) && teams.every(t => s.scores[t]) && all(s.scores).every(score) && object(s.last) && teams.every(t => Number.isFinite(s.last[t]))
+    && optional(s.resolved, object) && optional(s.hard, object)
+    && optional(s.prev, p => slots.includes(p.slot) && whole(p.round, 1, ROUNDS) && Number.isFinite(p.points) && optional(p.cards, object))
+    && optional(r.live, l => ['turn', 'ends', 'score', 'hits'].every(k => Number.isFinite(l[k])))
+    && optional(r.players, x => Object.entries(x).every(([k, p]) => slots.includes(k) && typeof p?.uid === 'string' && typeof p.name === 'string')) && optional(r.online, object);
+}
