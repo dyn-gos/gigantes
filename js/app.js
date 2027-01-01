@@ -27,7 +27,7 @@ let joinForm = { name: localStorage.getItem('name') || '', team: '', slot: '' };
 let dropped = null, pool = [];                                   // revisión de personajes: los quitados (null = cerrada) y la lista completa
 let draft = null;                                               // mazo recién leído, aún sin guardar
 let tour = null;                                                // recorrido guiado: función que lo cierra
-let installEvent = null, wake = null, online = true;
+let installEvent = null, wake = null, online = navigator.onLine;
 
 /* ---------- utilidades ---------- */
 // Escribe en la página. Con los avisos del servidor (`quiet`) no se toca lo que no ha cambiado: menos trabajo y sin parpadeos.
@@ -72,9 +72,10 @@ function qrSvg() {
   return qr.svg;
 }
 const shareUrl = () => `${location.origin}${location.pathname}#/p/${code}`;
-// Firebase se carga en segundo plano: ni la portada ni la partida en un solo móvil lo esperan. Si falla, se reintenta al hacer falta.
+// Firebase solo se carga al ir a jugar en línea: la mitad de la descarga inicial y una conexión menos por cada visita. Si falla, se reintenta al hacer falta.
 let connecting;
 const needStore = () => connecting ||= createStore(firebaseConfig).then(s => { store = s; listenConnection(); notice(); }).catch(e => { connecting = null; throw e; });
+const offline = e => { console.warn('Firebase:', e.message); online = false; notice(); };
 // Las cartas llegan con su contenido. El resto del juego trabaja solo con sus números.
 function unpack(r) {
   const list = Object.values(r.cards);
@@ -144,7 +145,7 @@ const admin = () => solo() ? `<p>${t('Partida en un solo móvil')}</p><button cl
 let noticeHtml = null;
 function notice() {
   let html = !online && !solo() ? `<div class="off">${t(room ? 'Sin conexión. La partida continuará cuando vuelvas a tener internet.' : 'Sin conexión. Mientras tanto podéis jugar con un solo móvil.')}</div>` : '';
-  if (store?.demo && !solo()) html += `<div>${t('Modo de prueba: la partida solo se comparte entre pestañas de este navegador.')}</div>`;
+  if (!firebaseConfig && !solo()) html += `<div>${t('Modo de prueba: la partida solo se comparte entre pestañas de este navegador.')}</div>`;
   if (online && room && !solo() && (mySlot() || leading()) && room.state.phase !== 'end') {
     const act = room.players?.[room.state.active], waitingFor = started() && act && act.uid !== uid() && awayFor(act.uid) > AWAY_MS;
     if (!isHost() && awayFor(room.host) > AWAY_MS) html += `<div>${t('El anfitrión se ha desconectado.')} <button class="btn btn-sm btn-primary" data-act="claim">${t('Tomar el relevo')}</button></div>`;
@@ -181,7 +182,9 @@ function home() {
 // Aviso de partida a medias en la portada. Si es en línea, aparece cuando Firebase está listo.
 function resume() {
   const last = localStorage.getItem('last'), from = last === SOLO ? local : store;
-  if (last && from && $('#resume')) from.get(last).then(r => {
+  if (!last || !$('#resume')) return;
+  if (!from) { needStore().then(resume, offline); return; }
+  from.get(last).then(r => {
     if (!r || last !== SOLO && !(r.cfg.led && r.host === store.uid) && !Object.values(r.players || {}).some(p => p.uid === store.uid)) return localStorage.removeItem('last');
     if ($('#resume')) $('#resume').innerHTML = `<div class="alert alert-success mt-3 d-flex flex-wrap gap-2 align-items-center justify-content-between">${t('Tienes una partida a medias.')} <a class="btn btn-success" href="#/p/${last}">${t('Volver a la partida')}</a></div>`;
   }).catch(() => {});
@@ -842,6 +845,7 @@ async function render() {
     if (!store) { closeRoom(); loadingView(); await needStore().catch(fail); if (!store) return go('#/'); if (location.hash !== here) return; }
     notice(); header(); return openRoom(arg, page === 'tv');
   }
+  if (page === 'join' || page === 'confirm' && !cfg.solo) needStore().catch(offline);      // se adelanta mientras se escribe el código o el apodo
   notice(); header();
   await (pages[page] || home)();
 }
@@ -859,6 +863,6 @@ addEventListener('hashchange', () => { closeDialog(); drawer = null; scrollTo(0,
 local = await createLocalStore();
 document.title = appName();
 route();
-// Sin Firebase (por ejemplo, sin internet) se puede seguir jugando con un solo móvil.
-needStore().then(resume, e => { console.warn('Firebase:', e.message); online = false; notice(); });
+// Sin internet se puede seguir jugando con un solo móvil. Con una partida en línea avisa la propia Firebase.
+for (const e of ['online', 'offline']) addEventListener(e, () => { if (!store) online = navigator.onLine; notice(); });
 navigator.serviceWorker?.register('sw.js').catch(e => console.warn('SW', e));
