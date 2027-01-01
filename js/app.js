@@ -20,7 +20,7 @@ const AWAY_MS = 21000;                                          // desconexión 
 
 let store, local, byId = new Map();                             // `byId`: personajes de la partida abierta
 let code = null, room = null, unwatch = null, gone = false;     // partida abierta
-let turn = null, timer = null, busy = false, drawer = null;     // turno en curso y menús
+let turn = null, timer = null, busy = null, drawer = null;      // turno en curso, botón que aún trabaja y menús
 let tv = false, presence = null, alerted = '';                   // pantalla de clase, conexión propia y último aviso de turno
 let cfg = { solo: false, led: false, duration: 30, seconds: 30, deck: '', cats: null, sizes: [2, 2], names: ['', '', '', ''] };
 let joinForm = { name: localStorage.getItem('name') || '', team: '', slot: '' };
@@ -784,8 +784,8 @@ const acts = {
   close: async () => { if (await confirmDialog(t('La partida se borrará para todos los jugadores.'), t('Sí, terminar'))) return acts.finish(); },
   finish: async () => { const c = code, from = db(); localStorage.removeItem('last'); closeRoom(); go('#/'); await from.remove(c); },
   skip: async () => {
-    const n = room.state.turn;
-    if (await confirmDialog(t('Pasa el turno si quien debe jugar no responde. Los aciertos de ese turno no se cuentan.'), t('Sí, pasar turno'))) { drawer = null; await db().update(code, s => G.finishTurn(s, room.cfg.sizes, room.cards, n, {}, { present: present(), skipped: true })); }
+    const n = room.state.turn, { cfg: { sizes }, cards } = room;
+    if (await confirmDialog(t('Pasa el turno si quien debe jugar no responde. Los aciertos de ese turno no se cuentan.'), t('Sí, pasar turno'))) { drawer = null; const here = present(); await db().update(code, s => G.finishTurn(s, sizes, cards, n, {}, { present: here, skipped: true })); }
   },
   nextRound: () => { seen(closing() ? room.state.round - .5 : room.state.round); game(); scrollTo(0, 0); },
   startTurn: async () => {
@@ -800,7 +800,8 @@ const acts = {
   foul: () => { turn.foul(); sound.foul(); saveTurn(); play(); },
   undo: () => { const was = turn.over; turn.undo(now()); showLive(); saveTurn(); play(); if (was && !turn.over) runTurn(); },
   // El turno local solo se descarta cuando el servidor confirma: si falla la red, no se pierden los puntos.
-  endTurn: async () => { const u = turn; await db().update(code, s => G.finishTurn(s, room.cfg.sizes, room.cards, u.turn, u.points, { hard: u.hard, present: present() })); }
+  // Lo que usa la operación se toma ahora: sin red puede completarse más tarde, con la partida ya cerrada en este móvil.
+  endTurn: async () => { const u = turn, { cfg: { sizes }, cards } = room, here = present(); await db().update(code, s => G.finishTurn(s, sizes, cards, u.turn, u.points, { hard: u.hard, present: here })); }
 };
 const instant = new Set(['drop', 'clue', 'guessed', 'pass', 'foul', 'undo']);
 document.addEventListener('click', async e => {
@@ -812,8 +813,8 @@ document.addEventListener('click', async e => {
   const f = acts[b.dataset.act];
   if (instant.has(b.dataset.act)) return f(b.dataset.v, b);
   if (busy) return;
-  busy = true; b.disabled = true;
-  try { await f(b.dataset.v, b); } catch (err) { await fail(err); } finally { busy = false; if (b.isConnected) b.disabled = false; }
+  busy = b; b.disabled = true;
+  try { await f(b.dataset.v, b); } catch (err) { await fail(err); } finally { if (busy === b) busy = null; if (b.isConnected) b.disabled = false; }
 });
 document.addEventListener('submit', e => e.preventDefault());
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && drawer && !$('#dialog').open) { const id = drawer; drawer = null; header(); $(`.tool[data-drawer=${id}]`)?.focus(); } });
@@ -860,7 +861,8 @@ function listenConnection() {
   // Al arrancar Firebase tarda un instante en conectar; solo se avisa si el corte dura.
   let wait; store.onConnection(ok => { clearTimeout(wait); if (ok) { online = true; notice(); } else wait = setTimeout(() => { online = false; notice(); }, 4000); });
 }
-addEventListener('hashchange', () => { closeDialog(); drawer = null; scrollTo(0, 0); route(); });
+// Una operación que espera a la red no bloquea los botones de la página siguiente.
+addEventListener('hashchange', () => { closeDialog(); busy = null; drawer = null; scrollTo(0, 0); route(); });
 
 local = await createLocalStore();
 document.title = appName();
