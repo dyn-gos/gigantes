@@ -370,7 +370,7 @@ async function importDeck(file) {
   const here = location.hash, left = () => location.hash !== here;
   loadingView();
   try {
-    const { readExcel } = await import('./vendor/read-excel-file-9.3.31.js'), read = await D.readFile(await file, f => readExcel(f, { worker: false }));
+    const [{ readExcel }, data] = await Promise.all([import('./vendor/read-excel-file-9.3.31.js'), file]), read = await D.readFile(data, f => readExcel(f, { worker: false }));
     if (left()) return;
     draft = read; decks();
   } catch (e) {
