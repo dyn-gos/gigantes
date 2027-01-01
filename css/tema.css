@@ -64,4 +64,5 @@ button.flip .face.back .what { background: var(--clue); color: var(--ink); } but
 #tour div.hole { --accent: var(--clue); }
 main .text-secondary { color: var(--muted) !important; } main .brand + p { text-wrap: balance; }
 #top .team::before, main .team::before, main .swatch { box-shadow: 0 0 0 1.5px var(--ink); }     /* los tonos claros se ven también sobre blanco */
+.initial { background: var(--clue); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
 main .board > div.on { outline-color: var(--alert); }

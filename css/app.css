@@ -48,7 +48,7 @@ header .tool { min-width: 46px; height: 42px; border: 0; border-radius: var(--ra
 .order .pick label { font: 2.4rem var(--font-title); color: var(--brand); }
 
 .pick label img { display: block; width: 100%; max-height: 4rem; } .picks.wide .pick label img { height: 4.6rem; max-height: none; margin-bottom: .3rem; }
-.cats .pick label:has(img) { grid-auto-flow: column; align-items: center; gap: .35rem; } .cats .pick label img { width: 1.9rem; height: 1.9rem; }
+.cats .pick label:has(img, .initial) { grid-auto-flow: column; align-items: center; gap: .35rem; } .cats .pick label img { width: 1.9rem; height: 1.9rem; }
 
 /* Tarjeta con dos caras */
 .flip { display: block; width: 100%; max-width: 500px; margin: 0 auto 1rem; padding: 0; border: 0; background: none; perspective: 1200px; color: inherit; }
@@ -58,6 +58,7 @@ header .tool { min-width: 46px; height: 42px; border: 0; border-radius: var(--ra
 .face.back { transform: rotateY(180deg); }
 .face .band { display: flex; align-items: center; gap: .7rem; padding: .45rem .8rem .65rem; background: var(--brand); color: var(--on-brand); font: 1.35rem var(--font-title); }
 .face .band img { flex: none; width: 2.5rem; height: 2.5rem; padding: .3rem; background: var(--surface); border-radius: 50%; }
+.initial { display: grid; flex: none; place-content: center; width: 1.75rem; height: 1.9rem; border-radius: .35rem; font: 1.15rem/1 var(--font-title); }
 .face .who, .face .what { flex: 1; display: grid; place-content: center; padding: 1rem; }
 .face .what { font-size: clamp(1.3rem, 6vw, 1.6rem); font-weight: 600; line-height: 1.25; text-wrap: balance; }
 .face .name { color: var(--ink); font: clamp(2.1rem, 10.5vw, 3.1rem)/1.08 var(--font-title); overflow-wrap: anywhere; text-wrap: balance; }

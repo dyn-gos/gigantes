@@ -42,7 +42,8 @@ function paint(sel, html) {
 const num = n => n.toLocaleString(getLang());
 // Las ilustraciones acompañan al texto, que ya lo dice todo: no se leen en voz alta.
 const art = (name, cls = '') => `<img src="img/ilustraciones/${name}.svg" alt=""${cls && ` class="${cls}"`}>`;
-const topic = k => { const x = tema(k); return x && art('tema-' + x); };
+// Categoría sin dibujo propio: una ficha con su inicial. Así se distinguen unas de otras.
+const topic = k => { const x = tema(k); return !x ? '' : x === 'otra' ? `<b class="initial" aria-hidden="true">${esc([...k.trim().replace(/^[^\p{L}\p{N}]+/u, '') || '?'][0].toUpperCase())}</b>` : art('tema-' + x); };
 const star = '<span class="star" aria-hidden="true">★</span>';
 const actions = (...b) => { if (paint('#actions', b.length ? `<div class="row g-2">${b.map(x => `<div class="col">${x}</div>`).join('')}</div>` : '')) document.documentElement.style.setProperty('--bar', $('#actions').offsetHeight + 'px'); };
 const btn = (label, act, kind = 'primary', extra = '') => `<button type="button" class="btn btn-lg btn-${kind}" data-act="${act}" ${extra}>${label}</button>`;
