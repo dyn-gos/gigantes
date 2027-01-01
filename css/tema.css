@@ -39,11 +39,12 @@
   --shadow: 0 0 0 3px #1e1712;                     /* contorno de tinta, como el del logo */
   --shadow-up: 0 0 0 3px #1e1712, 0 6px 0 3px #1e1712;
   --veil: rgb(30 23 18 / .6);
-  /* Equipos: fuera de la paleta a propósito, para distinguirlos entre sí. Siempre van con el nombre del equipo. */
-  --team-1: #0b5fa5; --on-team-1: #ffffff;
-  --team-2: #e69f00; --on-team-2: #1f1f1f;
-  --team-3: #00795c; --on-team-3: #ffffff;
-  --team-4: #8e3b7d; --on-team-4: #ffffff;
+  /* Equipos: verde, rosa, lima y morado. Lejos del azul, el oro y el rojo, que ya significan algo, y con claridades distintas
+     para que también se distingan sin ver bien los colores. Siempre van con el nombre del equipo. */
+  --team-1: #00694e; --on-team-1: #ffffff;
+  --team-2: #e88ac4; --on-team-2: #1e1712;
+  --team-3: #a9cf46; --on-team-3: #1e1712;
+  --team-4: #75287a; --on-team-4: #ffffff;
 }
 /* Botones y avisos de Bootstrap. */
 .btn { --bs-btn-border-width: 2px; --bs-btn-font-weight: 500; }
@@ -58,4 +59,5 @@ button.flip .face { border-color: var(--ink); box-shadow: 0 5px 0 var(--ink); } 
 button.flip .face.back .what { background: var(--clue); color: var(--ink); } button.flip .face.back .foot { border-top: 3px solid var(--ink); }
 #tour div.hole { --accent: var(--clue); }
 main .text-secondary { color: var(--muted) !important; } main .brand + p { text-wrap: balance; }
+#top .team::before, main .team::before, main .swatch { box-shadow: 0 0 0 1.5px var(--ink); }     /* los tonos claros se ven también sobre blanco */
 main .board > div.on { outline-color: var(--alert); }
