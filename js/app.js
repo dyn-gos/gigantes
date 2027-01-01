@@ -4,6 +4,7 @@ import { firebaseConfig } from './config.js';
 import { t, getLang, setLang } from './i18n.js';
 import { sound } from './sound.js';
 import { marca } from './marca.js';
+import { tema } from './temas.js';
 import { localStorage, sessionStorage } from './storage.js';
 import * as D from './decks.js';
 import { qrcode } from './vendor/qrcode-2.0.4.js';
@@ -39,6 +40,9 @@ function paint(sel, html) {
   return true;
 }
 const num = n => n.toLocaleString(getLang());
+// Las ilustraciones acompañan al texto, que ya lo dice todo: no se leen en voz alta.
+const art = (name, cls = '') => `<img src="img/ilustraciones/${name}.svg" alt=""${cls && ` class="${cls}"`}>`;
+const topic = k => { const x = tema(k); return x && art('tema-' + x); };
 const star = '<span class="star" aria-hidden="true">★</span>';
 const actions = (...b) => { if (paint('#actions', b.length ? `<div class="row g-2">${b.map(x => `<div class="col">${x}</div>`).join('')}</div>` : '')) document.documentElement.style.setProperty('--bar', $('#actions').offsetHeight + 'px'); };
 const btn = (label, act, kind = 'primary', extra = '') => `<button type="button" class="btn btn-lg btn-${kind}" data-act="${act}" ${extra}>${label}</button>`;
@@ -118,17 +122,17 @@ function header() {
 }
 // Ronda en curso, siempre a la vista bajo la cabecera. `cut`: la ronda acaba de cambiar.
 const roundOf = n => t('Ronda {n} de 3', { n });
-const roundBar = () => started() && room.state.phase !== 'end' && !closing() ? `<div class="round-bar"><b class="ico" data-round="${room.state.round}" aria-hidden="true">${room.state.round}</b><strong>${t(ROUND[room.state.round])}</strong><span>${roundOf(room.state.round)}</span></div>` : '';
+const roundBar = () => started() && room.state.phase !== 'end' && !closing() ? `<div class="round-bar"><b class="ico" data-round="${room.state.round}" aria-hidden="true">${art('ronda-' + room.state.round)}</b><strong>${t(ROUND[room.state.round])}</strong><span>${roundOf(room.state.round)}</span></div>` : '';
 // Aún no ha jugado nadie: la primera ronda se presenta igual que las demás.
 const opening = () => room.state.round === 1 && room.state.phase === 'ready' && Object.values(room.state.last).every(n => !n);
 // Cada cambio de ronda son dos pantallas en el móvil: el cierre (último turno y puntos) y el cartel de la nueva. `seen` guarda por cuál va: n - ½, cierre visto; n, cartel visto.
 const closing = () => code !== TOUR && !tv && !!mySlot() && room.state.phase !== 'end' && room.state.round > 1 && seen() < room.state.round - .5;
 const cut = () => opening() || room.state.phase === 'ready' && room.state.prev?.round < room.state.round;
-const newRound = n => `<div class="new-round"><b class="ico" aria-hidden="true">${n}</b><div><p>${t(n === 1 ? '¡Empezamos!' : '¡Nueva ronda!')}</p><h1>${t(RULE[n][0])}</h1><p>${t(RULE[n][1])} ${t(n === 1 ? 'Fijaos bien en los personajes: se repiten en las tres rondas.' : 'Los personajes son los mismos.')}</p></div></div>`;
+const newRound = n => `<div class="new-round"><b class="ico" aria-hidden="true">${art('ronda-' + n)}</b><div><p>${t(n === 1 ? '¡Empezamos!' : '¡Nueva ronda!')}</p><h1>${t(RULE[n][0])}</h1><p>${t(RULE[n][1])} ${t(n === 1 ? 'Fijaos bien en los personajes: se repiten en las tres rondas.' : 'Los personajes son los mismos.')}</p></div></div>`;
 // En partida el menú se reduce y las reglas se abren encima, para no salir del juego.
-const menu = () => `<div class="menu">${room ? `<button data-act="help">${t('Reglas')}</button>`
-  : `<a href="#/rules">${t('Cómo se juega')}</a><a href="#/decks">${t('Mis mazos')}</a>
-  <button data-act="shareApp">${t('Compartir la app')}</button><a href="#/about">${t('Acerca de')}</a>`}
+const menu = () => `<div class="menu">${room ? `<button data-act="help">${art('menu-reglas')}${t('Reglas')}</button>`
+  : `<a href="#/rules">${art('menu-reglas')}${t('Cómo se juega')}</a><a href="#/decks">${art('menu-mazos')}${t('Mis mazos')}</a>
+  <button data-act="shareApp">${art('menu-compartir')}${t('Compartir la app')}</button><a href="#/about">${art('menu-acerca')}${t('Acerca de')}</a>`}
   <div><button data-act="mute">${sound.muted ? '🔇 ' + t('Activar sonido') : '🔊 ' + t('Quitar sonido')}</button><span role="group" aria-label="${t('Idioma')}">${[['es', 'Español'], ['en', 'English']].map(([v, l]) => `<button data-act="lang" data-v="${v}" lang="${v}" aria-label="${l}" aria-pressed="${getLang() === v}">${v.toUpperCase()}</button>`).join('')}</span></div></div>`;
 const scorePanel = () => `<h2 class="h5">${t('Puntuaciones')}</h2>` + Object.entries(room.state.scores).map(([k, s]) => `<div>${teamTag(k.slice(1))}: <strong>${num(G.total(s))}</strong> ${t('puntos')}</div>`).join('');
 function people(manage) {
@@ -194,7 +198,7 @@ function resume() {
     if ($('#resume')) $('#resume').innerHTML = `<div class="alert alert-success mt-3 d-flex flex-wrap gap-2 align-items-center justify-content-between">${t('Tienes una partida a medias.')} <a class="btn btn-success" href="#/p/${last}">${t('Volver a la partida')}</a></div>`;
   }).catch(() => {});
 }
-const pick = (type, name, value, label, on) => `<div class="pick"><input type="${type}" name="${name}" id="${name}${value}" value="${value}" ${on ? 'checked' : ''}><label for="${name}${value}">${label}</label></div>`;
+const pick = (type, name, value, img, label, on) => `<div class="pick"><input type="${type}" name="${name}" id="${name}${value}" value="${value}" ${on ? 'checked' : ''}><label for="${name}${value}">${art(img)}${label}</label></div>`;
 const pickText = (type, name, value, big, label, on) => `<div class="pick"><input type="${type}" name="${name}" id="${name}${value}" value="${value}" ${on ? 'checked' : ''}><label for="${name}${value}"><span class="ico">${big}</span>${label}</label></div>`;
 function deckPicker() {
   const list = D.allDecks();
@@ -202,17 +206,17 @@ function deckPicker() {
   const deck = list.find(d => d.id === cfg.deck) || list[0], cats = D.categories(deck.cards);
   if (cfg.deck !== deck.id) { cfg.deck = deck.id; cfg.cats = null; }
   return `<label class="d-block text-center" for="deck">${t('Mazo')}</label><select class="form-select mb-3" id="deck">${list.map(d => `<option value="${d.id}" ${d === deck ? 'selected' : ''}>${esc(d.title)} (${d.cards.length})</option>`).join('')}</select>
-    ${cats.length > 1 ? `<div class="text-center">${t('Categorías')}</div><fieldset class="picks cats">${cats.map((c, i) => `<div class="pick"><input type="checkbox" name="cats" id="cat${i}" value="${esc(c)}" ${!cfg.cats || cfg.cats.includes(c) ? 'checked' : ''}><label for="cat${i}">${c ? esc(c) : t('Sin categoría')}</label></div>`).join('')}</fieldset>` : ''}
+    ${cats.length > 1 ? `<div class="text-center">${t('Categorías')}</div><fieldset class="picks cats">${cats.map((c, i) => `<div class="pick"><input type="checkbox" name="cats" id="cat${i}" value="${esc(c)}" ${!cfg.cats || cfg.cats.includes(c) ? 'checked' : ''}><label for="cat${i}">${topic(c)}${c ? esc(c) : t('Sin categoría')}</label></div>`).join('')}</fieldset>` : ''}
     <p class="text-center mb-0"><a href="#/decks">${t('Ir a Mis mazos')}</a></p>`;
 }
 const deckCards = () => D.getDeck(cfg.deck)?.cards || [];
 const available = () => G.candidates(deckCards(), cfg).length;
 function create() {
   const sel = (id, v) => `<select class="form-select" id="${id}" data-cfg>${[2, 3, 4].map(n => `<option ${n === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
-  view(`<div class="panel"><h1>${t('Configurar partida')}</h1><hr><form id="cfg"><fieldset class="picks wide">${pick('radio', 'solo', 0, t('Cada uno con su móvil'), !cfg.solo && !cfg.led)}${pick('radio', 'solo', 1, t('Un solo móvil que se va pasando'), cfg.solo)}${pick('radio', 'solo', 2, t('Modo clase: dirijo sin jugar'), cfg.led)}</fieldset>${cfg.led ? `<p class="alert alert-info">${t('Cada alumno entra con su móvil y elige equipo. Tú das la salida, pasas turnos y proyectas el marcador. Caben {n} alumnos por equipo.', { n: G.CLASS_TEAM })}</p>` : ''}<div class="row g-3">
+  view(`<div class="panel"><h1>${t('Configurar partida')}</h1><hr><form id="cfg"><fieldset class="picks wide">${pick('radio', 'solo', 0, 'modo-cada', t('Cada uno con su móvil'), !cfg.solo && !cfg.led)}${pick('radio', 'solo', 1, 'modo-uno', t('Un solo móvil que se va pasando'), cfg.solo)}${pick('radio', 'solo', 2, 'modo-clase', t('Modo clase: dirijo sin jugar'), cfg.led)}</fieldset>${cfg.led ? `<p class="alert alert-info">${t('Cada alumno entra con su móvil y elige equipo. Tú das la salida, pasas turnos y proyectas el marcador. Caben {n} alumnos por equipo.', { n: G.CLASS_TEAM })}</p>` : ''}<div class="row g-3">
     <div class="col-md-6"><div class="card h-100"><div class="card-header">${t('General')}</div><div class="card-body">
       <div class="text-center">${t('Cartas de la partida')}</div>
-      <fieldset class="picks">${Object.entries(LENGTHS).map(([v, l]) => pickText('radio', 'duration', v, v, t(l), cfg.duration == v)).join('')}</fieldset>
+      <fieldset class="picks">${Object.entries(LENGTHS).map(([v, l]) => pick('radio', 'duration', v, 'cartas-' + v, `<strong>${v}</strong><br>${t(l)}`, cfg.duration == v)).join('')}</fieldset>
       <div class="text-center">${t('Segundos por turno')}</div>
       <fieldset class="picks">${[30, 45, 60].map(v => pickText('radio', 'seconds', v, v, `<span class="visually-hidden">${t('segundos')}</span>`, cfg.seconds === v)).join('')}</fieldset>
       <label class="d-block text-center" for="teams">${t('Número de equipos')}</label>${sel('teams', cfg.sizes.length)}
@@ -259,15 +263,15 @@ function join(error) {
   actions(link(t('Volver'), '#/', 'secondary'), btn(t('Entrar'), 'enter', 'success'));
 }
 function howTo() {
-  const step = text => `<div class="rules-step"><p class="mb-0">${t(text)}</p></div>`;
-  return `${step('1. Cread varios equipos. Cada equipo debe tener al menos dos jugadores.')}
-    ${step('2. Por turnos, un integrante de cada equipo describe al personaje que se muestra en una carta en su dispositivo. El resto de su equipo tiene que adivinar quién es.')}
-    ${step('3. Si el jugador no conoce al personaje, puede darle la vuelta a la carta (pulsando sobre ella) para obtener algunas pistas.')}
-    ${step('4. Mientras dura el tiempo (30, 45 o 60 segundos), el jugador intenta que su equipo acierte el mayor número posible de personajes. Al final de ese tiempo, el turno pasa a un jugador del equipo contrario.')}
-    ${step('5. Cada equipo suma un punto por cada personaje que haya acertado. Si el jugador consulta la pista, el acierto vale medio punto, salvo en la primera ronda, donde la pista es gratis.')}
-    ${step('6. Si se dice el nombre del personaje o se habla en la ronda de mímica, pulsad «Falta»: la carta vuelve al mazo sin puntuar.')}
+  const step = (img, text) => `<div class="rules-step">${art(img)}<p class="mb-0">${t(text)}</p></div>`;
+  return `${step('equipos', '1. Cread varios equipos. Cada equipo debe tener al menos dos jugadores.')}
+    ${step('describir', '2. Por turnos, un integrante de cada equipo describe al personaje que se muestra en una carta en su dispositivo. El resto de su equipo tiene que adivinar quién es.')}
+    ${step('girar', '3. Si el jugador no conoce al personaje, puede darle la vuelta a la carta (pulsando sobre ella) para obtener algunas pistas.')}
+    ${step('turno', '4. Mientras dura el tiempo (30, 45 o 60 segundos), el jugador intenta que su equipo acierte el mayor número posible de personajes. Al final de ese tiempo, el turno pasa a un jugador del equipo contrario.')}
+    ${step('puntos', '5. Cada equipo suma un punto por cada personaje que haya acertado. Si el jugador consulta la pista, el acierto vale medio punto, salvo en la primera ronda, donde la pista es gratis.')}
+    ${step('falta', '6. Si se dice el nombre del personaje o se habla en la ronda de mímica, pulsad «Falta»: la carta vuelve al mazo sin puntuar.')}
     <div class="rules-step"><p>${t('Todos los equipos juegan con los mismos personajes, que se repiten a lo largo de tres rondas. Cada ronda tiene unas reglas ligeramente diferentes:')}</p>
-    ${[1, 2, 3].map(r => `<div class="rules-round"><b class="ico" aria-hidden="true">${r}</b><div><h2 class="h4">${t('Ronda')} ${r}. ${t(ROUND[r])}</h2><ul>${HOW[r].map(x => `<li>${t(x)}</li>`).join('')}</ul></div></div>`).join('')}</div>`;
+    ${[1, 2, 3].map(r => `<div class="rules-round">${art('ronda-' + r)}<div><h2 class="h4">${t('Ronda')} ${r}. ${t(ROUND[r])}</h2><ul>${HOW[r].map(x => `<li>${t(x)}</li>`).join('')}</ul></div></div>`).join('')}</div>`;
 }
 function rules() {
   view(`<div class="panel"><h1>${t('¿Cómo se juega a {app}?', { app: appName() })}</h1>${howTo()}<p class="text-center mt-3 mb-0"><a class="btn btn-outline-primary" href="#/tutorial">▶ ${t('Ver cómo funciona, paso a paso')}</a></p></div>`);
@@ -525,7 +529,7 @@ function lobby() {
   view(`<div class="panel text-center"><h1>${isHost() ? t('¡Partida creada!') : t('Entrar a una partida')}</h1><hr>
     <p class="mb-1">${t('Código de partida')}</p><p class="code">${code}</p><div id="qr">${qrSvg()}</div>
     <p class="alert alert-primary mt-3"><strong>${t('¡Invita al resto de jugadores!')}</strong> ${t('Comparte con ellos el código o el enlace de la partida. También pueden escanear el código QR.')}</p>
-    <div class="d-flex flex-wrap gap-2 justify-content-center mb-3"><a class="btn btn-success" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`${t('Únete a la partida de {app}:', { app: appName() })} ${shareUrl()}`)}">WhatsApp</a>
+    <div class="d-flex flex-wrap gap-2 justify-content-center mb-3"><a class="btn btn-success" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`${t('Únete a la partida de {app}:', { app: appName() })} ${shareUrl()}`)}">${art('mensaje')} WhatsApp</a>
     ${navigator.share ? `<button class="btn btn-secondary" data-act="share">${t('Compartir')}</button>` : ''}<button class="btn btn-secondary" data-act="copy">${t('Copiar enlace')}</button></div>
     <div id="players">${room.cfg.led ? `<p class="fw-bold mb-1">${t('Jugadores')}: ${present().length}/${Object.keys(room.slots).length}</p>` : ''}${people(isHost())}</div>
     <p class="alert alert-warning mt-3 mb-0">${room.cfg.led ? t(isHost() ? 'Cuando haya entrado toda la clase, pulsa «Empezar ya». Quien llegue tarde podrá entrar con el mismo código.' : 'La partida empezará cuando lo indique quien la dirige.') : t('Aún faltan jugadores por entrar en la partida. La partida empezará cuando hayan entrado todos.')} ${isHost() && !room.cfg.led ? t('Si no va a venir nadie más, puedes empezar ya.') : ''}</p>${leading() ? `<p class="mt-3 mb-0 d-flex flex-wrap gap-2 justify-content-center">${reviewBtn()}${tvLink()}</p>` : ''}</div>`);
@@ -579,7 +583,7 @@ const clockBox = l => `<div id="left" class="${l.ends > now() ? '' : 'done'}" ro
 const hitsBox = l => `<p class="h3 mt-3">${t('Aciertos')}: <strong>${l.hits}</strong> · ${num(l.score)} ${star}</p>`;
 const liveBox = () => { const l = liveTurn(); return l ? `<div class="live">${clockBox(l)}${hitsBox(l)}</div>` : ''; };
 function waiting(same, act) {
-  view(`<div class="text-center mt-3">
+  view(`<div class="text-center mt-3">${art(same ? 'acertar' : 'otro-equipo', 'big')}
     <p class="h4"><strong>${esc(slotName(room.state.active) || t('Pendiente'))}</strong> · ${teamTag(act.team)} ${t('está jugando.')}</p><p class="h4">${t(same ? '¡Intenta acertar!' : '¡Presta atención!')}</p>${liveBox()}</div>`);
   if (liveTurn()) paintBar(liveTurn().ends - now());
   actions();
@@ -615,11 +619,11 @@ function play() {
     <p class="text-center"><button type="button" class="btn btn-outline-secondary" data-act="undo" ${turn.canUndo ? '' : 'disabled'}>↩ ${t('Deshacer')}</button></p>`;
   if (over) {
     const won = Object.fromEntries(Object.entries(turn.points).map(([k, p]) => ['c' + k, p]));
-    view(`${head}<div class="text-center"><p class="h2">${t(over === 'time' ? '¡Se acabó el tiempo!' : 'No hay más cartas')}</p><p class="names">${cardList(won)}</p></div>${score}`);
+    view(`${head}<div class="text-center">${art(over === 'time' ? 'tiempo' : 'completo', 'big')}<p class="h2">${t(over === 'time' ? '¡Se acabó el tiempo!' : 'No hay más cartas')}</p><p class="names">${cardList(won)}</p></div>${score}`);
     return actions(btn(t('Siguiente turno'), 'endTurn', 'success'));
   }
   const who = `<div class="name">${esc(fullName(s))}</div>`;
-  const band = `<span class="band">${esc(s.k || '')}</span>`;
+  const band = `<span class="band">${topic(s.k)}${esc(s.k || '')}</span>`;
   view(`${head}<button type="button" class="flip" data-act="clue"><span class="faces">
     <span class="face front">${band}<span class="who">${who}</span><span class="foot">${t(turn.freeClue ? 'Pista gratis: pulsa en la tarjeta' : 'Pista (vale ½ punto): pulsa en la tarjeta')}</span></span>
     <span class="face back" aria-hidden="true">${band}<span class="what">${esc(s.a)}</span><span class="foot">${who}${facts(s) ? `<span class="facts">${facts(s)}</span>` : ''}</span></span></span></button>${score}`);
@@ -662,7 +666,7 @@ const winnerText = win => win.length > 1 ? t('¡Empate!') : t('¡Gana {team}!', 
 function podium(scores) {
   const list = Object.entries(scores).map(([k, v]) => ({ n: +k.slice(1), points: G.total(v) })).sort((a, b) => b.points - a.points);
   return `<ol class="podium">${list.map(({ n, points }) => { const place = 1 + list.filter(x => x.points > points).length;
-    return `<li class="p${place}" style="--c:${COLORS[n - 1]};--on:${onColor(n)}">${place === 1 ? '<span class="cup" aria-hidden="true">★</span>' : ''}<strong>${esc(teamName(n))}</strong><div><i>${place}</i><b>${num(points)}</b><small>${t('puntos')}</small></div></li>`; }).join('')}</ol>`;
+    return `<li class="p${place}" style="--c:${COLORS[n - 1]};--on:${onColor(n)}">${place === 1 ? art('corona', 'cup') : ''}<strong>${esc(teamName(n))}</strong><div><i>${place}</i><b>${num(points)}</b><small>${t('puntos')}</small></div></li>`; }).join('')}</ol>`;
 }
 // Confeti y subida del podio: una sola vez por partida y nunca si el dispositivo pide menos movimiento.
 let cheered = '';

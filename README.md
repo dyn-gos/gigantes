@@ -44,6 +44,7 @@ npm start & python3 tests/partida_completa.py   # partidas completas en Chrome (
 | `js/storage.js` | Almacenamiento del navegador con prefijo propio |
 | `js/i18n.js` | Textos en inglés; el español es la clave |
 | `js/marca.js`, `css/tema.css`, `css/letra/`, `img/marca/` | **Nombre e imagen.** El nombre también está en `index.html` y `manifest.webmanifest`. Si cambia una imagen o una letra sin cambiar de nombre, hay que subir el número de `CACHE` en `sw.js` |
+| `img/ilustraciones/`, `js/temas.js` | Dibujos de la app y el que corresponde a cada categoría del Excel |
 | `css/app.css` | Tamaños y colocación, sin colores ni letras |
 | `database.rules.json` | Permisos de la base de datos |
 | `sw.js` | Juego sin conexión. Al añadir un archivo hay que incluirlo en su lista |

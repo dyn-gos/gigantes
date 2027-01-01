@@ -294,7 +294,7 @@ def my_decks(b):
     p.click('label[for=cat1]'); p.click('label[for=solo1]'); p.click('label[for=duration40]'); assert '21 personajes' in p.inner_text('#few'); p.click('[data-act=toConfirm]'); p.click('[data-act=createRoom]'); p.click('[data-act=nextRound]'); p.click('[data-act=startTurn]'); p.wait_for_selector('.flip')
     for _ in range(21):
         if not p.locator('.flip').count(): break
-        assert not p.locator('.flip img').count(); shot(p, 'es-83-codigo') if 'onerror' in p.inner_text('.name >> nth=0') else None; p.click('[data-act=guessed]')
+        assert not p.locator('.flip img:not([src^="img/ilustraciones/tema-"])').count() and not p.evaluate('window.hacked'); shot(p, 'es-83-codigo') if 'onerror' in p.inner_text('.name >> nth=0') else None; p.click('[data-act=guessed]')
     assert not p.evaluate('window.hacked'); assert all(k.startswith(('gigantes:', 'firebase')) for k in p.evaluate('Object.keys(localStorage)')), 'datos sin prefijo'
     p.goto(URL + '#/decks'); p.click('[data-act=example][data-v="1"]'); p.wait_for_selector('#deckTitle'); assert '30' in p.inner_text('.alert-success'); p.click('[data-act=saveDraft]'); p.wait_for_selector('a[href^="#/deck/"] >> nth=1')
     p.click('[data-act=deleteDeck] >> nth=0'); p.click('dialog .btn-danger'); p.wait_for_function("document.querySelectorAll('[data-act=deleteDeck]').length === 1"); print('OK mazos: carga, avisos, sustitución, categorías, código inofensivo y borrado'); ctx.close()
