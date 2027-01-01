@@ -452,9 +452,13 @@ function damaged(r) {
   actions(link(t('Volver al inicio'), '#/', 'secondary'), ...r?.host === uid() || solo() ? [btn(t('Terminar partida'), 'finish', 'success')] : []);
 }
 // Un móvil, un puesto: si alguien ocupa varios saltándose la pantalla, el del anfitrión libera los que sobran.
+let freeing = false;                                             // cada puesto liberado avisa y vuelve a entrar aquí: sin esto, se repiten las escrituras
 function freeRepeated() {
+  if (freeing) return;
+  freeing = true;
   const seated = new Set();
   for (const [k, p] of Object.entries(room.players)) if (seated.has(p.uid)) store.release(code, k).catch(() => {}); else seated.add(p.uid);
+  freeing = false;
 }
 function trackPresence(slot) {
   if (presence?.slot === slot || solo() && slot) return;
