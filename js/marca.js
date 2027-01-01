@@ -1,7 +1,9 @@
-// Nombre e imagen del juego. Provisional: el equipo aún no ha acordado ni el nombre ni la imagen.
-// Al cerrar el diseño se cambian este archivo, css/tema.css e img/marca/. El nombre también está escrito en index.html y manifest.webmanifest.
+// Nombre e imagen del juego, aprobados el 1 de enero de 2027. Los colores y la letra están en css/tema.css.
+// El nombre también está escrito en index.html y manifest.webmanifest.
 export const marca = {
   nombre: { es: 'Gigantes', en: 'Giants' },
-  lema: { es: 'Adivina quién cambió lo que sabemos', en: 'Guess who changed what we know' },
-  logo: null                       // ruta de la imagen, por ejemplo 'img/marca/logo.svg'; con null se escribe el nombre
+  lema: { es: 'Hicieron historia. ¿Sabes quiénes son?', en: 'They made history. Do you know who they are?' },
+  linea: { es: 'La historia del saber, en juego', en: 'The history of knowledge, in play' },
+  logo: { es: 'img/marca/gigantes-pergamino.svg', en: 'img/marca/giants-pergamino.svg' },     // mínimo, 180 píxeles de ancho
+  icono: 'img/marca/simbolo-G.svg'                                                            // para la cabecera, donde el logo no cabe
 };

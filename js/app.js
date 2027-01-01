@@ -56,7 +56,7 @@ const awayFor = id => { const o = room?.online?.[id]; return o?.off > 0 ? now() 
 const teamName = n => room?.cfg.names?.[n - 1] || `${t('Equipo')} ${n}`;
 const onColor = n => `var(--on-team-${n})`;       // texto que se lee sobre el color del equipo
 const teamTag = n => `<span class="team" style="--c:${COLORS[n - 1]}">${esc(teamName(n))}</span>`;
-const appName = () => marca.nombre[getLang()] || marca.nombre.es;
+const brand = k => marca[k][getLang()] || marca[k].es, appName = () => brand('nombre');
 const fullName = s => `${s.n || ''} ${s.f}`.trim();
 const person = s => `<strong class="pj">${esc(fullName(s))}</strong>`;
 const slotName = k => room.players?.[k]?.name;
@@ -111,7 +111,7 @@ const fail = e => { console.error(e); return e?.name === 'QuotaExceededError' ? 
 function header() {
   const inGame = room && (mySlot() || leading());
   const tool = (id, icon, label) => `<button class="tool" data-drawer="${id}" aria-expanded="${drawer === id}" aria-label="${label}" title="${label}">${icon}</button>`;
-  const y = quiet && $('#drawer')?.scrollTop, fresh = paint('#top', `<nav><a class="logo" href="#/" aria-label="${t('Inicio')}">${marca.logo ? `<img src="${marca.logo}" alt="${appName()}">` : appName()}</a>
+  const y = quiet && $('#drawer')?.scrollTop, fresh = paint('#top', `<nav><a class="logo" href="#/" aria-label="${t('Inicio')}"><img src="${marca.icono}" alt="${appName()}"></a>
     ${tv && room && started() ? `<span class="tvcode">${t('Código de partida')}: <strong>${code}</strong></span>` : ''}${inGame ? tool('scores', '★', t('Puntuaciones')) : ''}${tv ? `<button class="tool" data-act="full" aria-label="${t('Pantalla completa')}" title="${t('Pantalla completa')}">⛶</button>` : ''}${inGame && isHost() ? tool('admin', '⚙', t('Administrar partida')) : ''}${tool('menu', '☰', t('Menú'))}</nav>
     ${inGame || tv && room ? roundBar() : ''}${drawer ? `<div id="shade" data-drawer="${drawer}"></div><div id="drawer">${{ menu, scores: scorePanel, admin }[drawer]()}</div>` : ''}`);
   if (fresh && y) $('#drawer').scrollTop = y;      // los avisos de otros móviles no devuelven el panel arriba
@@ -174,9 +174,9 @@ function home() {
   const ios = /iphone|ipad/i.test(navigator.userAgent) && !navigator.standalone;
   // Firefox no avisa a la web de que se puede instalar, así que no hay botón posible: se explica cómo hacerlo.
   const firefox = /firefox\//i.test(navigator.userAgent) && !matchMedia('(display-mode: standalone)').matches;
-  view(`${localStorage.getItem('tour') || localStorage.getItem('last') || location.hash === '#/tutorial' ? '' : `<div id="first" role="region" aria-label="Tutorial"><p><strong>${t('¿Es tu primera vez?')}</strong> ${t('Te enseñamos cómo funciona en un minuto.')}</p><div class="d-flex gap-2 justify-content-end"><button type="button" class="btn btn-light" data-act="noTour">${t('No, gracias')}</button><a class="btn btn-primary" href="#/tutorial">${t('Ver cómo funciona')}</a></div></div>`}<div class="panel text-center"><h1 class="brand">${marca.logo ? `<img src="${marca.logo}" class="img-fluid" alt="${appName()}" width="430">` : appName()}</h1>
-    <p class="h4 text-secondary">${marca.lema[getLang()] || marca.lema.es}</p>
-    <p class="mt-3 mb-1">${t('Por equipos, consigue que los tuyos adivinen a los personajes del mazo: primero con frases, luego con una sola palabra y al final con mímica.')}</p><p><a href="#/rules">${t('Cómo se juega')}</a> · <a href="#/decks">${t('Mis mazos')}</a></p><p class="mt-3 mb-0"><a href="https://dyn-gos.github.io/" target="_blank" rel="noopener">DyNGoS</a> · <a href="#/privacy">${t('Privacidad')}</a></p></div>
+  view(`${localStorage.getItem('tour') || localStorage.getItem('last') || location.hash === '#/tutorial' ? '' : `<div id="first" role="region" aria-label="Tutorial"><p><strong>${t('¿Es tu primera vez?')}</strong> ${t('Te enseñamos cómo funciona en un minuto.')}</p><div class="d-flex gap-2 justify-content-end"><button type="button" class="btn btn-light" data-act="noTour">${t('No, gracias')}</button><a class="btn btn-primary" href="#/tutorial">${t('Ver cómo funciona')}</a></div></div>`}<div class="panel text-center"><h1 class="brand"><img src="${brand('logo')}" class="img-fluid" alt="${appName()}" width="430"></h1>
+    <p class="h4 mb-1">${brand('lema')}</p><p class="text-secondary">${brand('linea')}</p>
+    <p class="mt-3 mb-1">${t('Por equipos, consigue que los tuyos adivinen a los personajes del mazo: primero con frases, luego con una sola palabra y al final con mímica.')}</p><p><a href="#/rules">${t('Cómo se juega')}</a> · <a href="#/decks">${t('Mis mazos')}</a></p><p class="mt-3 mb-0"><a href="https://dyn-gos.github.io/" target="_blank" rel="noopener">${t('Un juego de Dyngos')}</a> · <a href="#/privacy">${t('Privacidad')}</a></p></div>
     <div id="resume"></div>
     ${installEvent ? `<div class="text-center mt-3"><button class="btn btn-outline-secondary" data-act="install">📲 ${t('Instalar en el móvil')}</button></div>` : ''}
     ${ios ? `<p class="text-center text-secondary mt-3">📲 ${t('En iPhone o iPad: pulsa el botón Compartir de Safari y elige «Añadir a pantalla de inicio».')}</p>` : ''}

@@ -2,7 +2,7 @@
 
 Juego por equipos para adivinar personajes de la historia del conocimiento, en tres rondas: con frases, con una sola palabra y con mímica. Cada docente juega con sus propios personajes, que carga desde un Excel. Es un juego de [DyNGoS](https://dyn-gos.github.io/).
 
-> **En desarrollo.** El nombre y la imagen son provisionales y el aspecto es una plantilla neutra.
+> **En desarrollo.** El nombre y la imagen ya están decididos; faltan pruebas con varios dispositivos.
 
 ## Estado
 
@@ -11,7 +11,7 @@ Juego por equipos para adivinar personajes de la historia del conocimiento, en t
 | Carga del Excel, avisos y «Mis mazos» | Funciona |
 | Partida en un solo móvil, también sin conexión | Funciona |
 | Cada uno con su móvil, modo clase y pantalla de clase | Probado entre pestañas de un mismo navegador. Firebase ya está configurado; falta probarlo con varios dispositivos |
-| Imagen | Pendiente de acordar |
+| Imagen | Aplicada |
 | Datos de los mazos de ejemplo | Pendientes de contrastar con fuentes |
 
 ## Probarlo
@@ -43,7 +43,7 @@ npm start & python3 tests/partida_completa.py   # partidas completas en Chrome (
 | `js/store.js` | Partidas en Firebase o en modo de prueba |
 | `js/storage.js` | Almacenamiento del navegador con prefijo propio |
 | `js/i18n.js` | Textos en inglés; el español es la clave |
-| `js/marca.js`, `css/tema.css`, `img/marca/` | **Nombre e imagen.** Lo único que cambia al aplicar el diseño, además del nombre en `index.html` y `manifest.webmanifest` |
+| `js/marca.js`, `css/tema.css`, `css/letra/`, `img/marca/` | **Nombre e imagen.** El nombre también está en `index.html` y `manifest.webmanifest`. Si cambia una imagen o una letra sin cambiar de nombre, hay que subir el número de `CACHE` en `sw.js` |
 | `css/app.css` | Tamaños y colocación, sin colores ni letras |
 | `database.rules.json` | Permisos de la base de datos |
 | `sw.js` | Juego sin conexión. Al añadir un archivo hay que incluirlo en su lista |
@@ -66,4 +66,4 @@ Si se cambia `database.rules.json`, hay que publicarlo también a mano en la con
 
 Basado en [Science's Up!](https://github.com/dyn-gos/sciencesup-web), con permiso de sus autores: Pedro Álvarez Lloret, Cristina Aznarte Mellado, Rafael Navajas Pérez, Diego Nieto Lugilde, Marta Nieto Lugilde y Carlos Torrecilla Salinas.
 
-La licencia de este juego está por decidir; hasta entonces, todos los derechos reservados. Bibliotecas incluidas: Firebase (Apache-2.0), Bootstrap, qrcode-generator y read-excel-file (MIT).
+La licencia de este juego está por decidir; hasta entonces, todos los derechos reservados. Bibliotecas incluidas: Firebase (Apache-2.0), Bootstrap, qrcode-generator y read-excel-file (MIT). Letras: Fredoka en los textos y Titan One como base del logo (OFL).

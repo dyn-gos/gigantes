@@ -11,3 +11,7 @@ test('existen todos los archivos que pide la app (si falta uno, no se instala)',
   assert.deepEqual([...CODE.slice(1), ...FIXED, ...html, ...icons, ...js].filter(f => !has(f)), []);
   assert.deepEqual(js.filter(f => ![...CODE, ...FIXED].includes(f) && !f.includes('firebase')), []);
 });
+test('la letra y los logos están guardados para jugar sin conexión', () => {
+  const sw = read('sw.js'), used = [...[...read('css/tema.css').matchAll(/url\(([^)]+)\)/g)].map(m => 'css/' + m[1]), ...[...read('js/marca.js').matchAll(/'(img\/[^']+)'/g)].map(m => m[1])];
+  assert.ok(used.length > 3); assert.deepEqual(used.filter(f => !has(f) || !sw.includes(`'${f}'`)), []);
+});

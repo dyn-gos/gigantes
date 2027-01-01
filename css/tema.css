@@ -1,38 +1,61 @@
-/* Aspecto del juego: colores, letra, esquinas y sombras. PLANTILLA NEUTRA PROVISIONAL, sin diseño.
-   Cuando el equipo acuerde la imagen basta con cambiar este archivo, js/marca.js e img/marca/.
+/* Aspecto del juego: colores, letra, esquinas y sombras. Imagen aprobada el 1 de enero de 2027.
+   Cada color dice una cosa y solo esa:
+     pergamino, la página (fondos) · tinta, lo que fija el saber (texto y contornos) · lapislázuli, las personas (nombres y acción principal)
+     oro, las pistas (nunca como color de texto) · rojo de rúbrica, «atención» (turno, tiempo y avisos)
    app.css no contiene ningún color ni ninguna letra: lo comprueba tests/estilo.test.mjs. */
+/* Fredoka. La parte «latin-ext» (ł, ő, č…) solo se descarga si aparece alguno de esos signos. */
+@font-face { font-family: Fredoka; font-weight: 400; font-display: swap; src: url(letra/fredoka-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: Fredoka; font-weight: 500; font-display: swap; src: url(letra/fredoka-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: Fredoka; font-weight: 600 800; font-display: swap; src: url(letra/fredoka-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Fredoka ext"; font-weight: 400; font-display: swap; src: url(letra/fredoka-latin-ext-400-normal.woff2) format("woff2"); unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF; }
+@font-face { font-family: "Fredoka ext"; font-weight: 500; font-display: swap; src: url(letra/fredoka-latin-ext-500-normal.woff2) format("woff2"); unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF; }
+@font-face { font-family: "Fredoka ext"; font-weight: 600 800; font-display: swap; src: url(letra/fredoka-latin-ext-600-normal.woff2) format("woff2"); unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF; }
+/* Los títulos van siempre en seminegrita, aunque app.css no indique el grosor. */
+@font-face { font-family: "Fredoka titulos"; font-weight: 400 800; font-display: swap; src: url(letra/fredoka-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Fredoka titulos ext"; font-weight: 400 800; font-display: swap; src: url(letra/fredoka-latin-ext-600-normal.woff2) format("woff2"); unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF; }
 :root {
-  --font: system-ui, sans-serif;
-  --font-title: system-ui, sans-serif;
-  --title-weight: 700;
-  --radius: .5rem;
-  --bg: #f2f2f2;            /* fondo de la página */
+  --font: Fredoka, "Fredoka ext", system-ui, sans-serif;
+  --font-title: "Fredoka titulos", "Fredoka titulos ext", system-ui, sans-serif;
+  --title-weight: 600;
+  --radius: .9rem;
+  --bg: #f6ebd0;            /* pergamino: fondo de la página */
   --surface: #ffffff;       /* paneles, tarjetas y botones claros */
-  --soft: #ececec;          /* fondo suave dentro de un panel */
-  --ink: #1f1f1f;           /* texto */
-  --muted: #555555;         /* texto secundario */
-  --line: #cccccc;          /* bordes finos */
-  --brand: #333333;         /* color principal: títulos, botones y tarjeta */
-  --brand-dark: #111111;
+  --soft: #fbf5e6;          /* pergamino claro: fondo suave dentro de un panel */
+  --ink: #1e1712;           /* tinta: texto y contornos */
+  --muted: #5f5244;         /* tinta aguada: texto secundario */
+  --line: #d8c8a2;          /* bordes finos */
+  --brand: #2b54a6;         /* lapislázuli: nombres, títulos y botones */
+  --brand-dark: #1f3f80;
   --on-brand: #ffffff;
-  --accent: #8a8a8a;        /* detalles y foco */
-  --band: #333333;          /* franja de la ronda */
-  --on-band: #ffffff;
-  --good: #333333;          /* tiempo de sobra, conectado */
-  --mid: #777777;
-  --low: #111111;           /* se acaba el tiempo */
+  --accent: #1e1712;        /* detalles y foco: tinta, que se ve sobre cualquier fondo claro */
+  --clue: #f2b632;          /* oro: solo pistas */
+  --alert: #c93a26;         /* rojo de rúbrica: turno, tiempo y avisos */
+  --band: #1e1712;          /* franja de la ronda */
+  --on-band: #f6ebd0;
+  --good: #2b54a6;          /* tiempo de sobra, conectado */
+  --mid: #2b54a6;
+  --low: #c93a26;           /* se acaba el tiempo */
   --on-low: #ffffff;
-  --shadow: 0 1px 3px rgb(0 0 0 / .2);
-  --shadow-up: 0 4px 16px rgb(0 0 0 / .3);
-  --veil: rgb(0 0 0 / .5);
-  /* Equipos: la única excepción al gris. Siempre van con el nombre del equipo. */
+  --shadow: 0 0 0 3px #1e1712;                     /* contorno de tinta, como el del logo */
+  --shadow-up: 0 0 0 3px #1e1712, 0 6px 0 3px #1e1712;
+  --veil: rgb(30 23 18 / .6);
+  /* Equipos: fuera de la paleta a propósito, para distinguirlos entre sí. Siempre van con el nombre del equipo. */
   --team-1: #0b5fa5; --on-team-1: #ffffff;
   --team-2: #e69f00; --on-team-2: #1f1f1f;
   --team-3: #00795c; --on-team-3: #ffffff;
   --team-4: #8e3b7d; --on-team-4: #ffffff;
 }
 /* Botones y avisos de Bootstrap. */
-.btn-primary, .btn-success { --bs-btn-color: var(--on-brand); --bs-btn-bg: var(--brand); --bs-btn-border-color: var(--brand); --bs-btn-hover-color: var(--on-brand); --bs-btn-hover-bg: var(--brand-dark); --bs-btn-hover-border-color: var(--brand-dark); --bs-btn-active-color: var(--on-brand); --bs-btn-active-bg: var(--brand-dark); --bs-btn-disabled-color: var(--on-brand); --bs-btn-disabled-bg: var(--brand); --bs-btn-disabled-border-color: var(--brand); }
-.btn-secondary, .btn-danger, .btn-warning, .btn-light, .btn-outline-primary, .btn-outline-secondary, .btn-outline-danger { --bs-btn-color: var(--ink); --bs-btn-bg: var(--surface); --bs-btn-border-color: var(--muted); --bs-btn-hover-color: var(--ink); --bs-btn-hover-bg: var(--soft); --bs-btn-hover-border-color: var(--ink); --bs-btn-active-color: var(--ink); --bs-btn-active-bg: var(--soft); --bs-btn-disabled-color: var(--muted); --bs-btn-disabled-bg: var(--surface); --bs-btn-disabled-border-color: var(--line); }
+.btn { --bs-btn-border-width: 2px; --bs-btn-font-weight: 500; }
+.btn-primary, .btn-success { --bs-btn-color: var(--on-brand); --bs-btn-bg: var(--brand); --bs-btn-border-color: var(--ink); --bs-btn-hover-color: var(--on-brand); --bs-btn-hover-bg: var(--brand-dark); --bs-btn-hover-border-color: var(--ink); --bs-btn-active-color: var(--on-brand); --bs-btn-active-bg: var(--brand-dark); --bs-btn-active-border-color: var(--ink); --bs-btn-disabled-color: var(--on-brand); --bs-btn-disabled-bg: var(--brand); --bs-btn-disabled-border-color: var(--ink); }
+.btn-secondary, .btn-danger, .btn-warning, .btn-light, .btn-outline-primary, .btn-outline-secondary, .btn-outline-danger { --bs-btn-color: var(--ink); --bs-btn-bg: var(--surface); --bs-btn-border-color: var(--ink); --bs-btn-hover-color: var(--ink); --bs-btn-hover-bg: var(--soft); --bs-btn-hover-border-color: var(--ink); --bs-btn-active-color: var(--ink); --bs-btn-active-bg: var(--soft); --bs-btn-active-border-color: var(--ink); --bs-btn-disabled-color: var(--muted); --bs-btn-disabled-bg: var(--surface); --bs-btn-disabled-border-color: var(--line); }
 .alert { --bs-alert-color: var(--ink); --bs-alert-bg: var(--soft); --bs-alert-border-color: var(--line); }
-.alert-danger, .alert-warning { border-left: 5px solid var(--ink) !important; }
+.alert-danger, .alert-warning { border-left: 5px solid var(--alert) !important; }
+/* Dónde va cada color. Los selectores son algo más concretos que los de app.css, que se carga después. */
+header#top nav { background: var(--bg); border-bottom: 3px solid var(--ink); }
+header#top nav .tool { background: var(--surface); box-shadow: inset 0 0 0 2px var(--ink); }
+button.flip .face { border-color: var(--ink); box-shadow: 0 5px 0 var(--ink); } button.flip .face .name { color: var(--brand); }
+button.flip .face.back .what { background: var(--clue); color: var(--ink); } button.flip .face.back .foot { border-top: 3px solid var(--ink); }
+#tour div.hole { --accent: var(--clue); }
+main .text-secondary { color: var(--muted) !important; } main .brand + p { text-wrap: balance; }
+main .board > div.on { outline-color: var(--alert); }

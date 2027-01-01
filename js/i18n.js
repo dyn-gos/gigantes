@@ -313,6 +313,7 @@ const en = {
   "Elige más categorías: hacen falta al menos {n} personajes.": "Choose more categories: at least {n} characters are needed.",
   "El mazo está en el dispositivo de quien creó la partida. Desde aquí solo se puede repetir con los mismos personajes.": "The deck is on the device that created the game. From here you can only play again with the same characters.",
   "Repetir": "Play again",
+  "Un juego de Dyngos": "A Dyngos game",
   "Conoce {app}, un juego por equipos para descubrir a los personajes de la historia del conocimiento:": "Meet {app}, a team game to discover the characters in the history of knowledge:",
   "Falta el título": "Title missing",
   "Escribe un título para reconocer el mazo.": "Write a title so you can recognise the deck.",
