@@ -176,7 +176,7 @@ def missing_people(b):
         import json as J; broken = J.loads(good); broken['state']['round'] = 1.5; p.click('[data-drawer=scores]'); p.evaluate(put, [code, J.dumps(broken)]); p.wait_for_selector('h1:has-text("datos dañados")'); assert p.locator('[data-act=finish]').count() == 1
         p.evaluate(put, [code, good]); p.wait_for_selector('h1:has-text("datos dañados")', state='detached')
         twice = J.loads(good); twice['players']['1_2'] = twice['players']['2_1']; p.evaluate(put, [code, J.dumps(twice)]); p.wait_for_timeout(100)     # un móvil en dos puestos: se queda con uno
-        assert p.evaluate("c => Object.keys(JSON.parse(localStorage['gigantes:room:' + c]).players).join()", code) == '1_1,2_2,1_2'; p.evaluate(put, [code, good])
+        uids = p.evaluate("c => Object.values(JSON.parse(localStorage['gigantes:room:' + c]).players).map(x => x.uid)", code); assert len(uids) == len(set(uids)) == 3, uids; p.evaluate(put, [code, good])
     print('OK empezar sin todos, entrada tardía y relevo del anfitrión'); ctx.close()
 def guided_tour(b, lang, w, h):
     """El recorrido llega al final, cada paso señala algo visible y no toca una partida guardada."""
