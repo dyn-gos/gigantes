@@ -14,6 +14,9 @@ ws.append([EVIL, EVIL, EVIL, '<b>K</b>', -10, 20, EVIL, 'Mujer', EVIL])
 for i in range(59): ws.append(['Nombre' if i % 2 else None, f'Apellido{i + 1}', f'Pista número {i + 1}', 'ABC'[i % 3], 1900 + i if i % 4 else None, 'vive' if i % 5 else None, None, 'Mujer' if i % 3 else 'Hombre', None])
 ws.append(['Sin', None, 'apellidos']); ws.append([None, 'Apellido1', 'repetido']); ws.append([None, 'Largo', 'x' * 151]); wb.save(XLSX)
 open(BAD, 'w').write('esto no es un Excel')
+BIG = os.path.join(os.path.dirname(XLSX), 'grande.xlsx'); wb = Workbook(write_only=True); ws = wb.create_sheet('Personajes'); ws.append(['Apellidos', 'Aportación'])     # más de 512 kB sin comprimir
+for i in range(8000): ws.append([f'Apellido{i}', f'Pista {i}'])
+wb.save(BIG)
 def load(p):
     """Carga el mazo de prueba como lo haría un profesor."""
     p.goto(URL + '#/decks'); p.wait_for_selector('#xlsx', state='attached'); p.set_input_files('#xlsx', XLSX); p.wait_for_selector('#deckTitle'); p.click('[data-act=saveDraft]'); p.wait_for_selector('a[href^="#/deck/"]')
@@ -257,6 +260,7 @@ def my_decks(b):
     ctx = context(b, 'es', bypass_csp=False); p = page(ctx, 'mazos'); p.goto(URL + '#/create'); p.wait_for_selector('#cfg a[href="#/decks"]'); p.click('[data-act=toConfirm]'); p.wait_for_selector('#xlsx', state='attached'); shot(p, 'es-80-mazos')
     p.set_input_files('#xlsx', BAD); p.wait_for_selector('.alert-danger'); assert 'no es un Excel' in p.inner_text('.alert-danger')
     p.set_input_files('#xlsx', 'mazos/Plantilla-personajes.xlsx'); p.wait_for_selector('#deckTitle'); assert p.locator('[data-act=saveDraft]').is_disabled(); p.click('[data-act=dropDraft]')
+    p.set_input_files('#xlsx', BIG); p.wait_for_selector('#deckTitle', timeout=10000); assert '300' in p.inner_text('.alert-success') and p.locator('.problems li').count() == 1; p.click('[data-act=dropDraft]')
     p.set_input_files('#xlsx', XLSX); p.wait_for_selector('#deckTitle'); assert p.input_value('#deckTitle') == 'Mazo de prueba'; assert '60' in p.inner_text('.alert-success'); assert p.locator('.problems').first.locator('li').count() == 3; shot(p, 'es-81-revisar')
     p.click('[data-act=saveDraft]'); p.wait_for_selector('a[href^="#/deck/"]'); load_again = lambda: (p.set_input_files('#xlsx', XLSX), p.wait_for_selector('#deckTitle'), p.click('[data-act=saveDraft]'), p.click('dialog .btn-primary'), p.wait_for_selector('a[href^="#/deck/"]')); load_again(); assert p.locator('a[href^="#/deck/"]').count() == 1
     p.click('a[href^="#/deck/"]'); p.wait_for_selector('[data-act=playDeck]'); assert p.locator('.cards-review li').count() == 60 and p.locator('.cards-review img').count() == 0

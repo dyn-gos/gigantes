@@ -20,7 +20,7 @@ export const getAuth = app => initializeAuth(app, { persistence: [indexedDBLocal
 export { getDatabase, connectDatabaseEmulator, ref, get, set, update, remove, onValue, onDisconnect, runTransaction, serverTimestamp, query, orderByValue, endAt, limitToFirst } from 'firebase/database';`,
   `js/vendor/firebase-${version('firebase')}.js`, `/*! Firebase ${version('firebase')} | (c) Google LLC | Apache-2.0 */`);
 await lib(`import qrcode from 'qrcode-generator'; export { qrcode };`, `js/vendor/qrcode-${version('qrcode-generator')}.js`, `/*! qrcode-generator ${version('qrcode-generator')} | (c) 2009 Kazuhiko Arase | MIT */`);
-// La lectura de Excel en un Worker no pasaría la política de seguridad de la página si usara `blob:`; se comprueba en tests/partida_completa.py.
+// Con archivos grandes crea un Worker `blob:`, que la política de seguridad de la página bloquea: por eso app.js la llama con `worker: false`. Se comprueba en tests/partida_completa.py.
 await lib(`import readExcel from 'read-excel-file/browser'; export { readExcel };`, `js/vendor/read-excel-file-${version('read-excel-file')}.js`, `/*! read-excel-file ${version('read-excel-file')} | (c) catamphetamine | MIT */`);
 
 const [{ css }] = await new PurgeCSS().purge({

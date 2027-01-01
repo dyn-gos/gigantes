@@ -364,12 +364,13 @@ function deckView() {
   view(`<div class="panel"><h1>${esc(deck.title)}</h1><hr><p>${deck.cards.length} ${t('personajes')}</p>${deckList(deck.cards)}</div>`);
   actions(link(t('Volver'), '#/decks', 'secondary'), btn(t('Jugar con este mazo'), 'playDeck', 'success', `data-v="${deck.id}"`));
 }
+// Sin `worker: false`, con una hoja de más de 512 kB sin comprimir la biblioteca crea un Worker `blob:`, la política de seguridad lo bloquea y la lectura no termina.
 // `file`: el archivo o la promesa de tenerlo. Si mientras tanto se cambia de página, se descarta.
 async function importDeck(file) {
   const here = location.hash, left = () => location.hash !== here;
   loadingView();
   try {
-    const { readExcel } = await import('./vendor/read-excel-file-9.3.31.js'), read = await D.readFile(await file, readExcel);
+    const { readExcel } = await import('./vendor/read-excel-file-9.3.31.js'), read = await D.readFile(await file, f => readExcel(f, { worker: false }));
     if (left()) return;
     draft = read; decks();
   } catch (e) {
