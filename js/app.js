@@ -363,13 +363,16 @@ function deckView() {
   view(`<div class="panel"><h1>${esc(deck.title)}</h1><hr><p>${deck.cards.length} ${t('personajes')}</p>${deckList(deck.cards)}</div>`);
   actions(link(t('Volver'), '#/decks', 'secondary'), btn(t('Jugar con este mazo'), 'playDeck', 'success', `data-v="${deck.id}"`));
 }
+// `file`: el archivo o la promesa de tenerlo. Si mientras tanto se cambia de página, se descarta.
 async function importDeck(file) {
+  const here = location.hash, left = () => location.hash !== here;
   loadingView();
   try {
-    const { readExcel } = await import('./vendor/read-excel-file-9.3.31.js');
-    draft = await D.readFile(file, readExcel);
-    decks();
+    const { readExcel } = await import('./vendor/read-excel-file-9.3.31.js'), read = await D.readFile(await file, readExcel);
+    if (left()) return;
+    draft = read; decks();
   } catch (e) {
+    if (left()) return;
     if (!(e instanceof D.DeckError)) { decks(); throw e; }
     decks(FILE_ERROR[e.code](e.vars));
   }
@@ -762,10 +765,9 @@ const acts = {
   copy: async (_, b) => { await navigator.clipboard.writeText(shareUrl()); b.textContent = t('Enlace copiado'); },
   copyList: async (_, b) => { await navigator.clipboard.writeText(listText()); b.textContent = `✓ ${t('Lista copiada')}`; },
   shareList: () => navigator.share({ title: `${appName()} · ${t('Personajes de esta partida')}`, text: listText() }).catch(e => { if (e.name !== 'AbortError') throw e; }),
-  example: async v => {
-    const [url, title] = EXAMPLES[v], res = await fetch(url);
-    if (!res.ok) throw new Error(`${url}: ${res.status}`);
-    await importDeck(new File([await res.blob()], t(title) + '.xlsx'));
+  example: v => {
+    const [url, title] = EXAMPLES[v];
+    return importDeck(fetch(url).then(async res => { if (!res.ok) throw new Error(`${url}: ${res.status}`); return new File([await res.blob()], t(title) + '.xlsx'); }));
   },
   dropDraft: () => { draft = null; decks(); scrollTo(0, 0); },
   saveDraft: async () => {
@@ -842,7 +844,7 @@ async function render() {
   if (page !== 'decks') draft = null;
   if (alone) { header(); openRoom(SOLO); return notice(); }
   if (shared) {
-    if (!store) { closeRoom(); loadingView(); await needStore().catch(fail); if (!store) return go('#/'); if (location.hash !== here) return; }
+    if (!store) { closeRoom(); loadingView(); await needStore().catch(fail); if (location.hash !== here) return; if (!store) return go('#/'); }
     notice(); header(); return openRoom(arg, page === 'tv');
   }
   if (page === 'join' || page === 'confirm' && !cfg.solo) needStore().catch(offline);      // se adelanta mientras se escribe el código o el apodo
