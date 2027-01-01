@@ -8,7 +8,7 @@ const CODE = ['./', 'css/bootstrap.min.css', 'css/tema.css', 'css/app.css', 'js/
 // Lo necesario para jugar sin internet con un solo móvil.
 const FIXED = ['js/vendor/qrcode-2.0.4.js', 'js/vendor/read-excel-file-9.3.31-tope.js',
   'img/marca/gigantes-pergamino.svg', 'img/marca/giants-pergamino.svg', 'img/marca/simbolo-G.svg',
-  'css/letra/fredoka-latin-400-normal.woff2', 'css/letra/fredoka-latin-500-normal.woff2', 'css/letra/fredoka-latin-600-normal.woff2', 'css/letra/fredoka-latin-ext-400-normal.woff2', 'css/letra/fredoka-latin-ext-500-normal.woff2', 'css/letra/fredoka-latin-ext-600-normal.woff2'];
+  'css/letra/baloo-2-latin-500-normal.woff2', 'css/letra/baloo-2-latin-600-normal.woff2', 'css/letra/baloo-2-latin-700-normal.woff2', 'css/letra/baloo-2-latin-ext-500-normal.woff2', 'css/letra/baloo-2-latin-ext-600-normal.woff2', 'css/letra/baloo-2-latin-ext-700-normal.woff2', 'css/letra/baloo-2-vietnamese-500-normal.woff2', 'css/letra/baloo-2-vietnamese-600-normal.woff2', 'css/letra/baloo-2-vietnamese-700-normal.woff2'];
 self.addEventListener('install', e => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(c => c.addAll([...CODE.map(u => new Request(u, { cache: 'no-cache' })), ...FIXED])));

@@ -66,4 +66,4 @@ Si se cambia `database.rules.json`, hay que publicarlo también a mano en la con
 
 Basado en [Science's Up!](https://github.com/dyn-gos/sciencesup-web), con permiso de sus autores: Pedro Álvarez Lloret, Cristina Aznarte Mellado, Rafael Navajas Pérez, Diego Nieto Lugilde, Marta Nieto Lugilde y Carlos Torrecilla Salinas.
 
-La licencia de este juego está por decidir; hasta entonces, todos los derechos reservados. Bibliotecas incluidas: Firebase (Apache-2.0), Bootstrap, qrcode-generator y read-excel-file (MIT). Letras: Fredoka en los textos y Titan One como base del logo (OFL).
+La licencia de este juego está por decidir; hasta entonces, todos los derechos reservados. Bibliotecas incluidas: Firebase (Apache-2.0), Bootstrap, qrcode-generator y read-excel-file (MIT). Letras: Baloo 2 en los textos y Titan One como base del logo (OFL).
