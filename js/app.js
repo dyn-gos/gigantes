@@ -107,9 +107,11 @@ const fail = e => { console.error(e); return dialog(t('Algo ha ido mal'), t('Com
 function header() {
   const inGame = room && (mySlot() || leading());
   const tool = (id, icon, label) => `<button class="tool" data-drawer="${id}" aria-expanded="${drawer === id}" aria-label="${label}" title="${label}">${icon}</button>`;
-  paint('#top', `<nav><a class="logo" href="#/" aria-label="${t('Inicio')}">${marca.logo ? `<img src="${marca.logo}" alt="${appName()}">` : appName()}</a>
+  const y = $('#drawer')?.scrollTop;
+  const fresh = paint('#top', `<nav><a class="logo" href="#/" aria-label="${t('Inicio')}">${marca.logo ? `<img src="${marca.logo}" alt="${appName()}">` : appName()}</a>
     ${tv && room && started() ? `<span class="tvcode">${t('Código de partida')}: <strong>${code}</strong></span>` : ''}${inGame ? tool('scores', '★', t('Puntuaciones')) : ''}${tv ? `<button class="tool" data-act="full" aria-label="${t('Pantalla completa')}" title="${t('Pantalla completa')}">⛶</button>` : ''}${inGame && isHost() ? tool('admin', '⚙', t('Administrar partida')) : ''}${tool('menu', '☰', t('Menú'))}</nav>
     ${inGame || tv && room ? roundBar() : ''}${drawer ? `<div id="shade" data-drawer="${drawer}"></div><div id="drawer">${{ menu, scores: scorePanel, admin }[drawer]()}</div>` : ''}`);
+  if (fresh && y && drawer) $('#drawer').scrollTop = y;      // los avisos de otros móviles no devuelven el panel arriba
 }
 // Ronda en curso, siempre a la vista bajo la cabecera. `cut`: la ronda acaba de cambiar.
 const roundOf = n => t('Ronda {n} de 3', { n });
@@ -485,13 +487,14 @@ function joinRoom() {
   const f = joinForm, teamFree = n => free.some(k => G.parseSlot(k).team === n);
   if (f.team && !teamFree(+f.team)) f.team = '';
   if (!free.includes(f.slot) || G.parseSlot(f.slot).team !== +f.team) f.slot = free.find(k => G.parseSlot(k).team === +f.team) || '';
-  const keep = document.activeElement?.id === 'name' && $('#name').selectionStart;
-  view(`<div class="panel"><h1>${t('Introduce tus datos de jugador')}</h1><hr>
-    <label class="fw-bold" for="name">${t('Tu apodo')}</label><input class="form-control form-control-lg" id="name" maxlength="24" autocomplete="nickname" value="${esc(f.name)}"><p class="text-secondary mt-1 mb-3">${t('Usa un apodo, no tu nombre completo: lo verán todos los que tengan el código.')} <a href="#/privacy">${t('Privacidad')}</a></p>
-    <div class="fw-bold">${t('Elige equipo')}</div><div class="teams">
+  // El apodo no se redibuja cuando entra otra persona: se perderían el teclado y lo que se esté escribiendo.
+  const form = `<div class="panel"><h1>${t('Introduce tus datos de jugador')}</h1><hr>
+    <label class="fw-bold" for="name">${t('Tu apodo')}</label><input class="form-control form-control-lg" id="name" maxlength="24" autocomplete="nickname"><p class="text-secondary mt-1 mb-3">${t('Usa un apodo, no tu nombre completo: lo verán todos los que tengan el código.')} <a href="#/privacy">${t('Privacidad')}</a></p>
+    <div class="fw-bold">${t('Elige equipo')}</div><div id="choices"></div></div>`;
+  if (painted['#app'] !== form) { view(form); $('#name').value = f.name; painted['#choices'] = null; }
+  paint('#choices', `<div class="teams">
     ${room.cfg.sizes.map((n, i) => { const left = free.filter(k => G.parseSlot(k).team === i + 1).length; return `<button type="button" data-act="team" data-v="${i + 1}" style="--c:${COLORS[i]}" aria-pressed="${f.team == i + 1}" ${left ? '' : 'disabled'}><strong>${esc(teamName(i + 1))}</strong><small>${left ? `${n - left}/${n}` : t('completo')}</small></button>`; }).join('')}</div>
-    ${f.team && !room.cfg.led ? `<div class="alert alert-info">${t('Selecciona tu orden de juego en el equipo')}</div><fieldset class="picks order">${Array.from({ length: room.cfg.sizes[f.team - 1] }, (_, i) => { const k = G.slotKey(f.team, i + 1); return `<div class="pick"><input type="radio" name="slot" id="s${k}" value="${k}" ${f.slot === k ? 'checked' : ''} ${free.includes(k) ? '' : 'disabled'}><label for="s${k}">${i + 1}</label></div>`; }).join('')}</fieldset>` : ''}</div>`);
-  if (keep !== false && keep !== undefined) { $('#name').focus(); $('#name').setSelectionRange(keep, keep); }
+    ${f.team && !room.cfg.led ? `<div class="alert alert-info">${t('Selecciona tu orden de juego en el equipo')}</div><fieldset class="picks order">${Array.from({ length: room.cfg.sizes[f.team - 1] }, (_, i) => { const k = G.slotKey(f.team, i + 1); return `<div class="pick"><input type="radio" name="slot" id="s${k}" value="${k}" ${f.slot === k ? 'checked' : ''} ${free.includes(k) ? '' : 'disabled'}><label for="s${k}">${i + 1}</label></div>`; }).join('')}</fieldset>` : ''}`);
   actions(link(t('Volver'), '#/', 'secondary'), btn(t('Entrar en la partida'), 'joinRoom', 'success'));
 }
 function lobby() {
